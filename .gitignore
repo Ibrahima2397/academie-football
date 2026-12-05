@@ -16,6 +16,7 @@ pids
 *.pid.lock
 academie.db
 /uploads/gallery/
+/backups/
 
 # Environment variables
 .env

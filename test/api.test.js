@@ -1,0 +1,322 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+const supertest = require('supertest');
+
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'academie-test-'));
+const databasePath = path.join(temporaryDirectory, 'academie.db');
+const galleryDirectory = path.join(temporaryDirectory, 'gallery');
+
+process.env.NODE_ENV = 'test';
+process.env.ACADEMIE_DB_PATH = databasePath;
+process.env.GALLERY_UPLOAD_DIR = galleryDirectory;
+process.env.ADMIN_BOOTSTRAP_PASSWORD = 'ProfessionalTest123!';
+
+const { app, db, databaseReady, closeDatabase } = require('../server');
+const request = supertest(app);
+
+async function waitForDatabase() {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+        const ready = await new Promise((resolve) => {
+            db.get('SELECT 1 FROM sqlite_master WHERE type = ?', ['table'], (error, row) => {
+                resolve(!error && Boolean(row));
+            });
+        });
+        if (ready) return;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('La base de test n’a pas fini son initialisation.');
+}
+
+async function login(email, password) {
+    const response = await request.post('/api/login').send({ email, password });
+    assert.equal(response.status, 200);
+    return response.body.token;
+}
+
+test.before(async () => {
+    await databaseReady;
+    await waitForDatabase();
+});
+
+test.after(async () => {
+    await closeDatabase();
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+});
+
+test('démarre avec les données publiques essentielles', async () => {
+    const root = await request.get('/');
+    assert.equal(root.status, 200);
+    assert.ok(root.headers['x-content-type-options']);
+    assert.equal(root.headers['x-powered-by'], undefined);
+
+    const deniedOrigin = await request
+        .get('/api/categories')
+        .set('Origin', 'https://site-inconnu.example');
+    assert.equal(deniedOrigin.status, 403);
+
+    const allowedOrigin = await request
+        .get('/api/categories')
+        .set('Origin', 'http://localhost:3000');
+    assert.equal(allowedOrigin.status, 200);
+    assert.equal(allowedOrigin.headers['access-control-allow-origin'], 'http://localhost:3000');
+
+    const categories = await request.get('/api/categories');
+    assert.equal(categories.status, 200);
+    assert.ok(categories.body.length >= 3);
+    assert.ok(categories.body.every((category) => category.currency === 'GNF'));
+
+    const products = await request.get('/api/products');
+    assert.equal(products.status, 200);
+    assert.ok(Array.isArray(products.body));
+});
+
+test('authentifie un administrateur et refuse les utilisateurs sans droit', async () => {
+    const invalid = await request.post('/api/login').send({
+        email: 'admin@academiefady.com',
+        password: 'incorrect'
+    });
+    assert.equal(invalid.status, 400);
+
+    const weakPassword = await request.post('/api/register').send({
+        fullname: 'Compte Faible',
+        email: 'faible@example.com',
+        password: '12345678'
+    });
+    assert.equal(weakPassword.status, 400);
+
+    const adminToken = await login('admin@academiefady.com', 'ProfessionalTest123!');
+
+    const storedSession = await new Promise((resolve, reject) => {
+        db.get('SELECT token, expires_at FROM auth_sessions WHERE token = ?', [adminToken], (error, row) => {
+            if (error) reject(error);
+            else resolve(row);
+        });
+    });
+    assert.ok(storedSession);
+    assert.ok(storedSession.expires_at > Date.now());
+
+    const session = await request
+        .get('/api/session')
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(session.status, 200);
+    assert.equal(session.body.role, 'admin');
+
+    const registration = await request.post('/api/register').send({
+        fullname: 'Joueur Test',
+        email: 'joueur.test@example.com',
+        password: 'MotDePasseTest123!'
+    });
+    assert.equal(registration.status, 201);
+
+    const playerToken = await login('joueur.test@example.com', 'MotDePasseTest123!');
+    const denied = await request
+        .get('/api/admin/products')
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(denied.status, 403);
+
+    const logout = await request
+        .post('/api/logout')
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(logout.status, 200);
+
+    const revoked = await request
+        .get('/api/profile')
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(revoked.status, 401);
+});
+
+test('crée une inscription joueur et expose son profil', async () => {
+    const playerToken = await login('joueur.test@example.com', 'MotDePasseTest123!');
+
+    const profile = await request
+        .post('/api/profile')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({
+            firstname: 'Joueur',
+            lastname: 'Test',
+            birth_date: '2012-05-10',
+            position: 'Milieu',
+            category_id: 1
+        });
+    assert.equal(profile.status, 201);
+
+    const details = await request
+        .get('/api/profile')
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(details.status, 200);
+    assert.equal(details.body.player.category_name, 'U17 Régional');
+    assert.equal(details.body.player.inscription_status, 'en_attente');
+
+    const period = new Date().toISOString().slice(0, 7);
+    const prematurePayment = await request
+        .post('/api/payments')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({ period_month: period, method: 'cash' });
+    assert.equal(prematurePayment.status, 409);
+
+    const adminToken = await login('admin@academiefady.com', 'ProfessionalTest123!');
+    const approved = await request
+        .put(`/api/admin/inscriptions/${details.body.player.inscription_id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'approuvé' });
+    assert.equal(approved.status, 200);
+
+    const paymentRequest = await request
+        .post('/api/payments')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({
+            period_month: period,
+            method: 'mobile_money',
+            reference: 'TX-TEST-2026',
+            amount_gnf: 1
+        });
+    assert.equal(paymentRequest.status, 201);
+    assert.equal(paymentRequest.body.amount_gnf, 50);
+
+    const duplicatePayment = await request
+        .post('/api/payments')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({ period_month: period, method: 'cash' });
+    assert.equal(duplicatePayment.status, 409);
+
+    const hiddenReceipt = await request
+        .get(`/api/payments/${paymentRequest.body.paymentId}/receipt`)
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(hiddenReceipt.status, 404);
+
+    const adminPayments = await request
+        .get('/api/admin/payments')
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(adminPayments.status, 200);
+    assert.equal(adminPayments.body[0].status, 'pending');
+
+    const missingRejectionReason = await request
+        .put(`/api/admin/payments/${paymentRequest.body.paymentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'rejected' });
+    assert.equal(missingRejectionReason.status, 400);
+
+    const approvedPayment = await request
+        .put(`/api/admin/payments/${paymentRequest.body.paymentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'paid' });
+    assert.equal(approvedPayment.status, 200);
+    assert.match(approvedPayment.body.receipt_number, /^AF-\d{4}-\d{6}$/);
+
+    const receipt = await request
+        .get(`/api/payments/${paymentRequest.body.paymentId}/receipt`)
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(receipt.status, 200);
+    assert.equal(receipt.body.amount_gnf, 50);
+    assert.equal(receipt.body.reference, 'TX-TEST-2026');
+    assert.equal(receipt.headers['cache-control'], 'no-store');
+
+    const alreadyPaidPeriod = await request
+        .post('/api/payments')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({ period_month: period, method: 'cash' });
+    assert.equal(alreadyPaidPeriod.status, 409);
+
+    const repeatedDecision = await request
+        .put(`/api/admin/payments/${paymentRequest.body.paymentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'rejected', review_note: 'Déjà traité' });
+    assert.equal(repeatedDecision.status, 409);
+
+    const previousDate = new Date();
+    previousDate.setUTCMonth(previousDate.getUTCMonth() - 1);
+    const rejectedRequest = await request
+        .post('/api/payments')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({
+            period_month: previousDate.toISOString().slice(0, 7),
+            method: 'cash'
+        });
+    assert.equal(rejectedRequest.status, 201);
+
+    const rejectedPayment = await request
+        .put(`/api/admin/payments/${rejectedRequest.body.paymentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'rejected', review_note: 'Référence non vérifiable' });
+    assert.equal(rejectedPayment.status, 200);
+
+    const rejectedReceipt = await request
+        .get(`/api/payments/${rejectedRequest.body.paymentId}/receipt`)
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(rejectedReceipt.status, 404);
+
+    const unauthorizedAdminView = await request
+        .get('/api/admin/payments')
+        .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(unauthorizedAdminView.status, 403);
+});
+
+test('gère le catalogue comme administrateur puis le publie', async () => {
+    const adminToken = await login('admin@academiefady.com', 'ProfessionalTest123!');
+
+    const created = await request
+        .post('/api/admin/products')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            name: 'Maillot professionnel test',
+            description: 'Article créé par les tests automatisés.',
+            brand: 'Academie',
+            category: 'equipements-joueur',
+            price_gnf: 250000,
+            image_url: 'https://example.com/maillot.jpg'
+        });
+    assert.equal(created.status, 201);
+
+    const publicProducts = await request.get('/api/products');
+    assert.equal(publicProducts.status, 200);
+    assert.ok(publicProducts.body.some((product) => product.name === 'Maillot professionnel test'));
+
+    const invalid = await request
+        .post('/api/admin/products')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            name: 'Article invalide',
+            category: 'categorie-inconnue',
+            price_gnf: 100
+        });
+    assert.equal(invalid.status, 400);
+});
+
+test('protège la galerie publique et les actions d’administration', async () => {
+    const media = await request.get('/api/gallery/media');
+    assert.equal(media.status, 200);
+    assert.ok(Array.isArray(media.body));
+
+    const live = await request.get('/api/gallery/live');
+    assert.equal(live.status, 200);
+
+    const playerToken = await login('joueur.test@example.com', 'MotDePasseTest123!');
+    const deniedUpload = await request
+        .post('/api/admin/gallery/media')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .field('title', 'Publication interdite')
+        .field('type', 'photo')
+        .field('category', 'other')
+        .field('consent_confirmed', 'true');
+    assert.equal(deniedUpload.status, 403);
+
+    const invalidType = await request.get('/api/gallery/media?type=pdf');
+    assert.equal(invalidType.status, 400);
+
+    const adminToken = await login('admin@academiefady.com', 'ProfessionalTest123!');
+    const spoofedImage = await request
+        .post('/api/admin/gallery/media')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('title', 'Fichier invalide')
+        .field('type', 'photo')
+        .field('category', 'other')
+        .field('consent_confirmed', 'true')
+        .attach('media', Buffer.from('pas une vraie image'), {
+            filename: 'fake.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(spoofedImage.status, 400);
+});

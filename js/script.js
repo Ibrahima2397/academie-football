@@ -8,6 +8,12 @@ function authHeaders() {
     return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+function formatGnf(amount) {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < 0) return '—';
+    return `${new Intl.NumberFormat('fr-FR').format(value)} GNF`;
+}
+
 // Menu hamburger et navigation responsive
 document.addEventListener('DOMContentLoaded', () => {
     initGalleryMediaPage();
@@ -560,29 +566,18 @@ document.querySelectorAll('.programme-card, .equipe-card, .schedule-item').forEa
     observer.observe(element);
 });
 
-// Initialisation du filtrage par catégorie pour la page Boutique
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('category-tabs')) {
-        initCategoryFilter();
+    if (document.getElementById('product-list')) {
+        loadShopCatalog();
     }
 });
 
 function initCategoryFilter() {
     const tabs = Array.from(document.querySelectorAll('.category-btn'));
-    const cards = Array.from(document.querySelectorAll('.product-card, .player-card'));
 
     function showCategory(cat) {
         tabs.forEach(t => t.classList.toggle('active', t.dataset.category === cat));
-
-        cards.forEach(card => {
-            if (cat === 'all' || card.dataset.category === cat) {
-                card.style.display = 'flex';
-                card.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-            } else {
-                card.style.display = 'none';
-            }
-        });
+        applyShopFilters();
     }
 
     tabs.forEach(tab => {
@@ -597,7 +592,7 @@ function initCategoryFilter() {
 }
 
 // Le catalogue prépare une demande de renseignements par e-mail; il ne traite pas de commandes ni de paiements.
-function openBuyModal(name, priceStr, desc) {
+function openBuyModal(productId) {
     let modal = document.getElementById('shopBuyModal');
     if (!modal) {
         modal = document.createElement('div');
@@ -630,14 +625,14 @@ function openBuyModal(name, priceStr, desc) {
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 0.75rem; margin-top: 0.75rem;">
                         <div>
-                            <span style="color: #0f172a; font-weight: 700; display: block;">Estimation indicative, non facturée:</span>
+                            <span style="color: #0f172a; font-weight: 700; display: block;">Estimation indicative en francs guinéens, non facturée :</span>
                         </div>
                         <strong id="modalProdTotal" style="color: #16a34a; font-size: 1.35rem; font-weight: 800;"></strong>
                     </div>
                 </div>
 
                 <div class="shop-form-help" role="note" style="margin-bottom: 1.25rem;">
-                    Cette estimation ne constitue pas un prix confirmé. Aucun paiement ni commande n’est effectué sur ce site; les modalités seront à convenir par e-mail.
+                    Ce montant est indicatif, en francs guinéens. Il ne constitue pas un prix confirmé. Aucun paiement ni commande n’est effectué sur ce site.
                 </div>
 
                 <fieldset class="shop-delivery-section">
@@ -675,15 +670,17 @@ function openBuyModal(name, priceStr, desc) {
         document.body.appendChild(modal);
     }
 
-    // Set product values
-    document.getElementById('modalProdTitle').textContent = name;
-    document.getElementById('modalProdDesc').textContent = desc || '';
-    document.getElementById('modalProdPrice').textContent = priceStr;
+    const product = window.shopProducts?.get(Number(productId));
+    if (!product || !Number.isInteger(product.price_gnf) || product.price_gnf < 0) {
+        if (typeof showAlert === 'function') showAlert('Le prix de cet article est indisponible. Rechargez le catalogue.', 'error');
+        return;
+    }
+
+    document.getElementById('modalProdTitle').textContent = product.name;
+    document.getElementById('modalProdDesc').textContent = product.description || '';
+    document.getElementById('modalProdPrice').textContent = formatGnf(product.price_gnf);
     document.getElementById('buyQty').value = 1;
-    
-    // Parse numeric price for calculation
-    const numPrice = parseFloat(priceStr.replace(/[^0-9,.]/g, '').replace(',', '.')) || 35.00;
-    window.currentUnitNumPrice = numPrice;
+    window.currentUnitPriceGnf = product.price_gnf;
     selectDeliveryMode('pickup');
     window.deliveryCoordinates = null;
     document.getElementById('deliveryAddress').value = '';
@@ -696,12 +693,10 @@ function openBuyModal(name, priceStr, desc) {
 }
 
 function updateModalTotals(qty) {
-    const numPrice = window.currentUnitNumPrice || 35.00;
-    const totalEur = (numPrice * qty).toFixed(2);
-
+    const unitPrice = window.currentUnitPriceGnf;
     const totalElem = document.getElementById('modalProdTotal');
-    
-    if (totalElem) totalElem.textContent = totalEur + ' €';
+    if (!totalElem || !Number.isInteger(unitPrice) || !Number.isInteger(qty)) return;
+    totalElem.textContent = formatGnf(unitPrice * qty);
 }
 
 function changeModalQty(delta) {
@@ -763,7 +758,7 @@ function shareDeliveryLocation() {
 
 function prepareContactRequest() {
     const name = document.getElementById('modalProdTitle').textContent;
-    const totalEur = document.getElementById('modalProdTotal').textContent;
+    const totalGnf = document.getElementById('modalProdTotal').textContent;
     const quantity = document.getElementById('buyQty').value;
     const isDelivery = window.selectedDeliveryMode === 'delivery';
     const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
@@ -784,7 +779,7 @@ function prepareContactRequest() {
         'Bonjour, je souhaite obtenir des renseignements sur cet article :',
         `Article : ${name}`,
         `Quantité : ${quantity}`,
-        `Prix indicatif affiché : ${totalEur}, à confirmer`,
+        `Prix indicatif affiché : ${totalGnf}, à confirmer`,
         deliveryMessage
     ].join('\n');
     const subject = `Demande de renseignements - ${name}`;
