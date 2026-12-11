@@ -22,6 +22,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const databasePath = process.env.ACADEMIE_DB_PATH || path.join(__dirname, 'academie.db');
 const galleryUploadDirectory = process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, 'uploads', 'gallery');
+const directorUploadDirectory = process.env.DIRECTOR_UPLOAD_DIR || path.join(__dirname, 'uploads', 'directors');
 const catalogSeed = require('./data/catalog-seed.json');
 const productCategories = ['equipements-joueur', 'gardien', 'ballons', 'entrainement', 'terrain', 'accessoires'];
 const productBadgeStyles = new Set(['', 'bestseller', 'official', 'pro']);
@@ -45,6 +46,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_BOOTSTRAP_PASSWO
 }
 
 fs.mkdirSync(galleryUploadDirectory, { recursive: true });
+fs.mkdirSync(directorUploadDirectory, { recursive: true });
 
 // Middleware
 configureSecurity(app);
@@ -55,6 +57,7 @@ app.use('/css', express.static(path.join(__dirname, 'css'), { index: false }));
 app.use('/js', express.static(path.join(__dirname, 'js'), { index: false }));
 app.use('/images', express.static(path.join(__dirname, 'images'), { index: false }));
 app.use('/html', express.static(path.join(__dirname, 'html'), { index: false }));
+app.use('/uploads/directors', express.static(directorUploadDirectory, { index: false }));
 app.get(['/', '/index.html'], (req, res, next) => {
     res.sendFile(path.join(__dirname, 'index.html'), (err) => {
         if (err) next(err);
@@ -598,6 +601,161 @@ app.get('/api/directors', (req, res) => {
             FROM academy_directors ORDER BY id`, [], (error, directors) => {
         if (error) return res.status(500).json({ message: 'Impossible de charger les dirigeants.' });
         res.json(directors);
+    });
+});
+
+const directorMimeExtensions = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp'
+};
+
+const directorUpload = multer({
+    storage: multer.diskStorage({
+        destination: directorUploadDirectory,
+        filename(req, file, callback) {
+            callback(null, `${crypto.randomBytes(18).toString('hex')}${directorMimeExtensions[file.mimetype]}`);
+        }
+    }),
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    fileFilter(req, file, callback) {
+        if (!directorMimeExtensions[file.mimetype]) {
+            return callback(new Error('Formats acceptés : JPG, PNG ou WebP.'));
+        }
+        callback(null, true);
+    }
+});
+
+function removeDirectorFile(file) {
+    if (!file) return;
+    fs.unlink(file.path, (error) => {
+        if (error && error.code !== 'ENOENT') {
+            console.error('Impossible de nettoyer une photo de dirigeant temporaire:', error.message);
+        }
+    });
+}
+
+function handleDirectorUpload(req, res, next) {
+    directorUpload.single('photo')(req, res, (error) => {
+        if (!error) return next();
+        removeDirectorFile(req.file);
+        const status = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        const message = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE'
+            ? 'La photo doit faire moins de 5 Mo.'
+            : error.message;
+        res.status(status).json({ message });
+    });
+}
+
+function removeStoredDirectorPhoto(photoUrl) {
+    const prefix = '/uploads/directors/';
+    if (typeof photoUrl !== 'string' || !photoUrl.startsWith(prefix)) return;
+    const filename = photoUrl.slice(prefix.length);
+    if (!filename || path.basename(filename) !== filename) return;
+
+    fs.unlink(path.join(directorUploadDirectory, filename), (error) => {
+        if (error && error.code !== 'ENOENT') {
+            console.error('Impossible de supprimer une ancienne photo de dirigeant:', error.message);
+        }
+    });
+}
+
+function validateDirectorFields(body) {
+    const fullname = typeof body.fullname === 'string' ? body.fullname.trim() : '';
+    const role = typeof body.role === 'string' ? body.role.trim() : '';
+    const bio = typeof body.bio === 'string' ? body.bio.trim() : '';
+    const validBio = bio.length <= 4000 && !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/.test(bio);
+
+    if (!isSafeText(fullname, 120) || !isSafeText(role, 120) || !validBio) {
+        return null;
+    }
+    return { fullname, role, bio };
+}
+
+app.post('/api/admin/directors', isAdmin, handleDirectorUpload, (req, res) => {
+    const director = validateDirectorFields(req.body);
+    const photo = req.file;
+    if (!director || !photo || !hasValidMediaSignature(photo)) {
+        removeDirectorFile(photo);
+        return res.status(400).json({
+            message: !photo
+                ? 'Ajoutez une photo JPG, PNG ou WebP valide.'
+                : 'Vérifiez le nom, le poste, le parcours et le format de la photo.'
+        });
+    }
+
+    const photoUrl = `/uploads/directors/${photo.filename}`;
+    db.run(`INSERT INTO academy_directors (role, fullname, bio, photo_url)
+            VALUES (?, ?, ?, ?)`,
+    [director.role, director.fullname, director.bio, photoUrl], function(insertError) {
+        if (insertError) {
+            removeDirectorFile(photo);
+            return res.status(500).json({ message: 'Impossible d’ajouter ce dirigeant.' });
+        }
+        res.status(201).json({
+            message: 'Le profil du dirigeant a été ajouté.',
+            director: { id: this.lastID, ...director, photo_url: photoUrl }
+        });
+    });
+});
+
+app.put('/api/admin/directors/:id', isAdmin, handleDirectorUpload, (req, res) => {
+    const directorId = Number(req.params.id);
+    if (!Number.isSafeInteger(directorId) || directorId < 1) {
+        removeDirectorFile(req.file);
+        return res.status(400).json({ message: 'Identifiant de dirigeant invalide.' });
+    }
+
+    const director = validateDirectorFields(req.body);
+    const photo = req.file;
+    if (!director || (photo && !hasValidMediaSignature(photo))) {
+        removeDirectorFile(photo);
+        return res.status(400).json({ message: 'Vérifiez le nom, le poste, le parcours et le format de la photo.' });
+    }
+
+    db.get('SELECT photo_url FROM academy_directors WHERE id = ?', [directorId], (findError, existing) => {
+        if (findError) {
+            removeDirectorFile(photo);
+            return res.status(500).json({ message: 'Impossible de rechercher ce dirigeant.' });
+        }
+        if (!existing) {
+            removeDirectorFile(photo);
+            return res.status(404).json({ message: 'Dirigeant introuvable.' });
+        }
+
+        const photoUrl = photo ? `/uploads/directors/${photo.filename}` : existing.photo_url;
+        db.run(`UPDATE academy_directors
+                SET role = ?, fullname = ?, bio = ?, photo_url = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?`,
+        [director.role, director.fullname, director.bio, photoUrl, directorId], (updateError) => {
+            if (updateError) {
+                removeDirectorFile(photo);
+                return res.status(500).json({ message: 'Impossible de modifier ce dirigeant.' });
+            }
+            if (photo) removeStoredDirectorPhoto(existing.photo_url);
+            res.json({
+                message: 'Le profil du dirigeant a été mis à jour.',
+                director: { id: directorId, ...director, photo_url: photoUrl }
+            });
+        });
+    });
+});
+
+app.delete('/api/admin/directors/:id', isAdmin, (req, res) => {
+    const directorId = Number(req.params.id);
+    if (!Number.isSafeInteger(directorId) || directorId < 1) {
+        return res.status(400).json({ message: 'Identifiant de dirigeant invalide.' });
+    }
+
+    db.get('SELECT photo_url FROM academy_directors WHERE id = ?', [directorId], (findError, existing) => {
+        if (findError) return res.status(500).json({ message: 'Impossible de rechercher ce dirigeant.' });
+        if (!existing) return res.status(404).json({ message: 'Dirigeant introuvable.' });
+
+        db.run('DELETE FROM academy_directors WHERE id = ?', [directorId], (deleteError) => {
+            if (deleteError) return res.status(500).json({ message: 'Impossible de supprimer ce dirigeant.' });
+            removeStoredDirectorPhoto(existing.photo_url);
+            res.json({ message: 'Le profil du dirigeant a été supprimé.' });
+        });
     });
 });
 

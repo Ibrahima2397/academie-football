@@ -477,6 +477,39 @@
                     <div class="training-day-settings" id="trainingDaySettings" aria-live="polite"></div>
                     <p class="training-day-settings-status" id="trainingDaySettingsStatus" role="status"></p>
                 </div>
+
+                <div class="dashboard-card director-admin-card">
+                    <h3><i class="fas fa-user-tie"></i> Équipe dirigeante</h3>
+                    <p>Ajoutez et mettez à jour les portraits, les postes et les parcours affichés sur la page publique des dirigeants.</p>
+                    <p class="director-admin-status" id="adminDirectorsStatus" role="status" aria-live="polite"></p>
+                    <div class="admin-directors-grid" id="adminDirectorsList"></div>
+                    <form id="adminDirectorForm" class="dashboard-form">
+                        <input type="hidden" id="adminDirectorId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="adminDirectorName">Nom complet <span class="required">*</span></label>
+                                <input type="text" id="adminDirectorName" maxlength="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminDirectorRole">Poste <span class="required">*</span></label>
+                                <input type="text" id="adminDirectorRole" maxlength="120" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminDirectorBio">Parcours / présentation</label>
+                                <textarea id="adminDirectorBio" rows="5" maxlength="4000" placeholder="Présentez son expérience et son rôle au sein de l’Académie."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminDirectorPhoto">Portrait (JPG, PNG ou WebP, 5 Mo max.) <span class="required" id="adminDirectorPhotoRequired">*</span></label>
+                                <input type="file" id="adminDirectorPhoto" accept="image/jpeg,image/png,image/webp" required>
+                                <small>Une nouvelle photo est obligatoire à la création. En modification, laissez ce champ vide pour conserver le portrait actuel.</small>
+                            </div>
+                        </div>
+                        <div class="director-admin-form-actions">
+                            <button type="submit" class="btn-primary" id="adminDirectorSave"><i class="fas fa-save"></i> Ajouter le dirigeant</button>
+                            <button type="button" class="btn-secondary" id="adminDirectorCancel" hidden>Annuler la modification</button>
+                        </div>
+                    </form>
+                </div>
             </section>
 
             <section class="dashboard-section hidden" id="admin-roadmap">
@@ -529,6 +562,7 @@
 
     <!-- Alert helper & JS logic -->
     <script src="../js/script.js"></script>
+    <script src="../js/directors-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -561,6 +595,7 @@
             
             // Masquer les onglets selon le rôle
             configureTabs(user.role);
+            window.initDirectorManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');

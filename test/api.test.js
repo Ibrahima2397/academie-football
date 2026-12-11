@@ -8,10 +8,12 @@ const supertest = require('supertest');
 const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'academie-test-'));
 const databasePath = path.join(temporaryDirectory, 'academie.db');
 const galleryDirectory = path.join(temporaryDirectory, 'gallery');
+const directorDirectory = path.join(temporaryDirectory, 'directors');
 
 process.env.NODE_ENV = 'test';
 process.env.ACADEMIE_DB_PATH = databasePath;
 process.env.GALLERY_UPLOAD_DIR = galleryDirectory;
+process.env.DIRECTOR_UPLOAD_DIR = directorDirectory;
 process.env.ADMIN_BOOTSTRAP_PASSWORD = 'ProfessionalTest123!';
 
 const { app, db, databaseReady, closeDatabase } = require('../server');
@@ -319,4 +321,113 @@ test('protège la galerie publique et les actions d’administration', async () 
             contentType: 'image/jpeg'
         });
     assert.equal(spoofedImage.status, 400);
+});
+
+test('permet uniquement à l’administrateur de gérer les profils des dirigeants', async () => {
+    const publicDirectors = await request.get('/api/directors');
+    assert.equal(publicDirectors.status, 200);
+    assert.equal(publicDirectors.body.length, 5);
+    assert.ok(publicDirectors.body.every((director) => director.role && director.photo_url));
+
+    const unauthenticated = await request
+        .post('/api/admin/directors')
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Secrétaire')
+        .attach('photo', Buffer.from([0xff, 0xd8, 0xff]), {
+            filename: 'portrait.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(unauthenticated.status, 401);
+
+    const playerToken = await login('joueur.test@example.com', 'MotDePasseTest123!');
+    const forbidden = await request
+        .post('/api/admin/directors')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Secrétaire')
+        .attach('photo', Buffer.from([0xff, 0xd8, 0xff]), {
+            filename: 'portrait.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(forbidden.status, 403);
+
+    const adminToken = await login('admin@academiefady.com', 'ProfessionalTest123!');
+    const invalidPhoto = await request
+        .post('/api/admin/directors')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Secrétaire')
+        .attach('photo', Buffer.from('pas une image'), {
+            filename: 'portrait.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(invalidPhoto.status, 400);
+
+    const created = await request
+        .post('/api/admin/directors')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Secrétaire générale')
+        .field('bio', 'Expérience dans la gestion administrative du club.')
+        .attach('photo', Buffer.from([0xff, 0xd8, 0xff]), {
+            filename: 'portrait.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.director.fullname, 'Aminata Diallo');
+    assert.equal(created.body.director.role, 'Secrétaire générale');
+    assert.match(created.body.director.photo_url, /^\/uploads\/directors\/[a-f0-9]{36}\.jpg$/);
+
+    const uploadedPhoto = await request.get(created.body.director.photo_url);
+    assert.equal(uploadedPhoto.status, 200);
+    assert.equal(uploadedPhoto.headers['content-type'], 'image/jpeg');
+
+    const invalidUpdate = await request
+        .put(`/api/admin/directors/${created.body.director.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', '<script>alert(1)</script>')
+        .field('role', 'Secrétaire générale')
+        .field('bio', 'Parcours');
+    assert.equal(invalidUpdate.status, 400);
+
+    const updated = await request
+        .put(`/api/admin/directors/${created.body.director.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Directrice administrative')
+        .field('bio', 'Parcours mis à jour.');
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.director.role, 'Directrice administrative');
+    assert.equal(updated.body.director.photo_url, created.body.director.photo_url);
+
+    const updatedPhoto = await request
+        .put(`/api/admin/directors/${created.body.director.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Directrice administrative')
+        .field('bio', 'Parcours mis à jour.')
+        .attach('photo', Buffer.from([0xff, 0xd8, 0xff, 0x00]), {
+            filename: 'nouveau-portrait.jpg',
+            contentType: 'image/jpeg'
+        });
+    assert.equal(updatedPhoto.status, 200);
+    assert.notEqual(updatedPhoto.body.director.photo_url, created.body.director.photo_url);
+    assert.equal((await request.get(updatedPhoto.body.director.photo_url)).status, 200);
+
+    const listed = await request.get('/api/directors');
+    assert.ok(listed.body.some((director) => director.id === created.body.director.id
+        && director.bio === 'Parcours mis à jour.'));
+
+    const deleted = await request
+        .delete(`/api/admin/directors/${created.body.director.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(deleted.status, 200);
+
+    const missing = await request
+        .put(`/api/admin/directors/${created.body.director.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .field('fullname', 'Aminata Diallo')
+        .field('role', 'Directrice')
+        .field('bio', '');
+    assert.equal(missing.status, 404);
 });
