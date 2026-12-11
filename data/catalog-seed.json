@@ -1,0 +1,904 @@
+[
+  {
+    "sort_order": 1,
+    "category": "equipements-joueur",
+    "badge_style": "bestseller",
+    "badge": "Catalogue",
+    "image_url": "https://images.unsplash.com/photo-1511886929837-354d827aae26?auto=format&fit=crop&w=600&q=80",
+    "brand": "NIKE SOCCER",
+    "name": "Crampons Nike Zoom Mercurial Superfly 9",
+    "description": "Crampons FG/AG ultra-légers avec unité Zoom Air pour accélération maximale.",
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "price_gnf": 120
+  },
+  {
+    "sort_order": 2,
+    "category": "equipements-joueur",
+    "badge_style": "official",
+    "badge": "OFFICIEL 2026",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Maillot domicile Académie FADY",
+    "description": "Tissu respirant Dri-FIT Technologie Pro avec écusson brodé Académie.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 3,
+    "category": "equipements-joueur",
+    "badge_style": "pro",
+    "badge": "KIT MATCH",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Set Short & Chaussettes Match",
+    "description": "Short avec cordon ergonomique et chaussettes haute compression matelassées.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 25
+  },
+  {
+    "sort_order": 4,
+    "category": "equipements-joueur",
+    "badge_style": "pro",
+    "badge": "PROTECTION PRO",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "KIKAFORM",
+    "name": "Protège-Tibias Carbone Ultra-Léger",
+    "description": "Coque renforcée en fibre de carbone véritable absorbant 99% des impacts.",
+    "sizes": [
+      "M",
+      "L"
+    ],
+    "price_gnf": 35
+  },
+  {
+    "sort_order": 5,
+    "category": "equipements-joueur",
+    "badge_style": "pro",
+    "badge": "PRO CHOICE",
+    "image_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+    "brand": "ADIDAS PERFORMANCE",
+    "name": "Crampons Adidas Predator Elite FG",
+    "description": "Éléments de frappe Strikeskin en caoutchouc pour un contrôle et effet parfait.",
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "price_gnf": 130
+  },
+  {
+    "sort_order": 6,
+    "category": "equipements-joueur",
+    "badge_style": "official",
+    "badge": "EXTÉRIEUR 2026",
+    "image_url": "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Maillot Extérieur Académie FADY 2026",
+    "description": "Design blanc et or prestigieux avec inserts d'aération sous les bras.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 7,
+    "category": "equipements-joueur",
+    "badge_style": "bestseller",
+    "badge": "INNOVATION",
+    "image_url": "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=600&q=80",
+    "brand": "PUMA SOCCER",
+    "name": "Crampons Puma Future 7 Ultimate FG",
+    "description": "Bandeau FUZIONFIT+ adaptatif pour un maintien personnalisé sans lacets.",
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "price_gnf": 115
+  },
+  {
+    "sort_order": 8,
+    "category": "equipements-joueur",
+    "badge_style": "official",
+    "badge": "SURVÊTEMENT PRO",
+    "image_url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Ensemble Survêtement Pro Entraînement",
+    "description": "Veste zippée + pantalon fuselé en microfibre respirante pour l'échauffement.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "price_gnf": 75
+  },
+  {
+    "sort_order": 9,
+    "category": "equipements-joueur",
+    "badge_style": "pro",
+    "badge": "COUPE-VENT",
+    "image_url": "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Veste Coupe-Vent Académie Déplacement",
+    "description": "Traitement déperlant anti-pluie avec capuche escamotable et doublure mesh.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 59
+  },
+  {
+    "sort_order": 10,
+    "category": "equipements-joueur",
+    "badge_style": "pro",
+    "badge": "COMPRESSION",
+    "image_url": "https://images.unsplash.com/photo-1506152983158-b4a74a01c721?auto=format&fit=crop&w=600&q=80",
+    "brand": "UNDER ARMOUR",
+    "name": "Sous-Maillot Thermique Compression",
+    "description": "Régulation de la température corporelle et maintien musculaire sous les maillots.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 29
+  },
+  {
+    "sort_order": 11,
+    "category": "gardien",
+    "badge_style": "bestseller",
+    "badge": "Catalogue",
+    "image_url": "https://images.unsplash.com/photo-1577471488278-16eec37ffcc2?auto=format&fit=crop&w=600&q=80",
+    "brand": "GRIPMODE PRO",
+    "name": "Gants Gardien Pro Grip Latex 4mm",
+    "description": "Mousse Contact Latex 4mm allemande avec coutures négatives et strap poignet.",
+    "sizes": [
+      "T8",
+      "T9",
+      "T10",
+      "T11"
+    ],
+    "price_gnf": 65
+  },
+  {
+    "sort_order": 12,
+    "category": "gardien",
+    "badge_style": "official",
+    "badge": "OFFICIEL GARDIEN",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Maillot Gardien Matelassé Vert Fluo",
+    "description": "Protection coudes intégrée et panneaux latéraux haute élasticité.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 55
+  },
+  {
+    "sort_order": 13,
+    "category": "gardien",
+    "badge_style": "pro",
+    "badge": "PROTECTION D3O",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "REUSCH GOALKEEPING",
+    "name": "Pantalon Gardien Protection D3O",
+    "description": "Renforts ergonomiques sur les hanches et genoux pour plongeons intensifs.",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 49
+  },
+  {
+    "sort_order": 14,
+    "category": "gardien",
+    "badge_style": "pro",
+    "badge": "PRO PROMO",
+    "image_url": "https://images.unsplash.com/photo-1577471488278-16eec37ffcc2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ADIDAS PREDATOR",
+    "name": "Gants Adidas Predator Pro Promo",
+    "description": "Dos en tricot Knit avec éléments de poing High Definition Grip.",
+    "sizes": [
+      "T8.5",
+      "T9.5",
+      "T10.5"
+    ],
+    "price_gnf": 85
+  },
+  {
+    "sort_order": 15,
+    "category": "gardien",
+    "badge_style": "pro",
+    "badge": "ANTI-CHOC",
+    "image_url": "https://images.unsplash.com/photo-1506152983158-b4a74a01c721?auto=format&fit=crop&w=600&q=80",
+    "brand": "STORELLI SPORTS",
+    "name": "Sous-Maillot Rembourré Coudes & Épaules",
+    "description": "Mousse haute densité absorbant les impacts lors des sorties aériennes.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 39
+  },
+  {
+    "sort_order": 16,
+    "category": "gardien",
+    "badge_style": "official",
+    "badge": "SÉCURITÉ",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "FULL90 HEADGEAR",
+    "name": "Casque de Protection Gardien Headgear",
+    "description": "Casque souple certifié FIFA pour prévenir les chocs crâniens.",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price_gnf": 42
+  },
+  {
+    "sort_order": 17,
+    "category": "gardien",
+    "badge_style": "bestseller",
+    "badge": "ENTRETIEN",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "KEEPERBALM",
+    "name": "Nettoyant & Spray Adhérence Gants KeepGrip",
+    "description": "Flacon 200ml de formule nettoyante + spray réactivateur de grip latex.",
+    "sizes": [
+      "200ml Kit"
+    ],
+    "price_gnf": 15
+  },
+  {
+    "sort_order": 18,
+    "category": "gardien",
+    "badge_style": "official",
+    "badge": "JUNIOR PRO",
+    "image_url": "https://images.unsplash.com/photo-1577471488278-16eec37ffcc2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Gants Junior Rollfinger FADY",
+    "description": "Conçus spécifiquement pour les jeunes gardiens de l'Académie.",
+    "sizes": [
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "price_gnf": 32
+  },
+  {
+    "sort_order": 19,
+    "category": "gardien",
+    "badge_style": "official",
+    "badge": "EXTÉRIEUR",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Maillot Gardien Extérieur Jaune Fluo",
+    "description": "Haute visibilité sur le terrain avec tissu micro-perforé thermorégulant.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "price_gnf": 55
+  },
+  {
+    "sort_order": 20,
+    "category": "gardien",
+    "badge_style": "pro",
+    "badge": "HYBRIDE CUT",
+    "image_url": "https://images.unsplash.com/photo-1577471488278-16eec37ffcc2?auto=format&fit=crop&w=600&q=80",
+    "brand": "HO SOCCER",
+    "name": "Gants Hybride Negative Cut Elite",
+    "description": "Double enveloppe de pouce et latex Super Soft pour conditions humides.",
+    "sizes": [
+      "T8",
+      "T9",
+      "T10"
+    ],
+    "price_gnf": 70
+  },
+  {
+    "sort_order": 21,
+    "category": "ballons",
+    "badge_style": "bestseller",
+    "badge": "FIFA QUALITY PRO",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "NIKE SOCCER",
+    "name": "Ballon de match",
+    "description": "Technologie Aerowsculpt avec rainures moulées pour une trajectoire ultra-précise.",
+    "sizes": [
+      "Taille 5"
+    ],
+    "price_gnf": 110
+  },
+  {
+    "sort_order": 22,
+    "category": "ballons",
+    "badge_style": "official",
+    "badge": "OFFICIEL 2026",
+    "image_url": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Ballon d'Entraînement TPU Résistant",
+    "description": "Coutures cousues machine renforcées pour une durabilité maximale sur synthétique.",
+    "sizes": [
+      "Taille 4",
+      "Taille 5"
+    ],
+    "price_gnf": 28
+  },
+  {
+    "sort_order": 23,
+    "category": "ballons",
+    "badge_style": "pro",
+    "badge": "FUTSAL PRO",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "SELECT SPORT",
+    "name": "Ballon Futsal Indoor Control Pro",
+    "description": "Rebond contrôlé avec vessie en coton et enveloppe cuir synthétique PU.",
+    "sizes": [
+      "Taille Futsal"
+    ],
+    "price_gnf": 35
+  },
+  {
+    "sort_order": 24,
+    "category": "ballons",
+    "badge_style": "pro",
+    "badge": "BEACH SOCCER",
+    "image_url": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80",
+    "brand": "PUMA BEACH",
+    "name": "Ballon Beach Soccer Léger Soft-Touch",
+    "description": "Revêtement doux en mousse imperméable spécialement conçu pour le jeu pieds nus.",
+    "sizes": [
+      "Taille 5 Soft"
+    ],
+    "price_gnf": 24
+  },
+  {
+    "sort_order": 25,
+    "category": "ballons",
+    "badge_style": "official",
+    "badge": "MINI BALL",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Ballon Mini Technique Touch & Skill",
+    "description": "Taille 1 idéale pour travailler le jonglage, la réactivité et la précision du pied.",
+    "sizes": [
+      "Taille 1"
+    ],
+    "price_gnf": 18
+  },
+  {
+    "sort_order": 26,
+    "category": "ballons",
+    "badge_style": "bestseller",
+    "badge": "PACK CLUB (X5)",
+    "image_url": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80",
+    "brand": "MOLTEN SOCCER",
+    "name": "Pack 5 Ballons Entraînement Club",
+    "description": "Lot de 5 ballons homologués avec sac en filet porte-ballons offert.",
+    "sizes": [
+      "5 Ballons T5"
+    ],
+    "price_gnf": 120
+  },
+  {
+    "sort_order": 27,
+    "category": "ballons",
+    "badge_style": "official",
+    "badge": "COLLECTION RÉTRO",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Ballon Rétro Cuir Tradition FADY",
+    "description": "Coutures main rétro en véritable cuir marron patiné avec marquage or.",
+    "sizes": [
+      "Taille 5 Vintage"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 28,
+    "category": "ballons",
+    "badge_style": "pro",
+    "badge": "LUMINEUX",
+    "image_url": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80",
+    "brand": "NIGHTMATCH",
+    "name": "Ballon Réflecteur Fluorescent Night Glow",
+    "description": "Brille sous les projecteurs et photos au flash pour sessions nocturnes.",
+    "sizes": [
+      "Taille 5"
+    ],
+    "price_gnf": 32
+  },
+  {
+    "sort_order": 29,
+    "category": "ballons",
+    "badge_style": "official",
+    "badge": "COMPÉTITION 2026",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Ballon FADY Académie Match Pro 2026",
+    "description": "Ballon thermique thermosoudé aux couleurs officielles bleu roi et or.",
+    "sizes": [
+      "Taille 5 Pro"
+    ],
+    "price_gnf": 65
+  },
+  {
+    "sort_order": 30,
+    "category": "ballons",
+    "badge_style": "bestseller",
+    "badge": "RANGEMENT",
+    "image_url": "https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=600&q=80",
+    "brand": "KIPSTA FOOTBALL",
+    "name": "Sac Filet Porte-Ballons (Capacité 12)",
+    "description": "Filet renforcé auto-bloquant avec sangle d'épaule rembourrée pour transport facile.",
+    "sizes": [
+      "Capacité 12 Ballons"
+    ],
+    "price_gnf": 22
+  },
+  {
+    "sort_order": 31,
+    "category": "entrainement",
+    "badge_style": "bestseller",
+    "badge": "Catalogue",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "AGILITY PRO",
+    "name": "Kit 50 Coupelles & Plots d'Agilité",
+    "description": "5 couleurs haute visibilité (jaune, orange, bleu, blanc, rouge) avec support métal.",
+    "sizes": [
+      "Set 50 Coupelles"
+    ],
+    "price_gnf": 24
+  },
+  {
+    "sort_order": 32,
+    "category": "entrainement",
+    "badge_style": "pro",
+    "badge": "VITESSE",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "SKLZ ATHLETICS",
+    "name": "Échelle de Rythme 6m Vitesse",
+    "description": "12 barreaux plats réglables avec piquets d'ancrage pour sol dur ou gazon.",
+    "sizes": [
+      "Longueur 6 mètres"
+    ],
+    "price_gnf": 20
+  },
+  {
+    "sort_order": 33,
+    "category": "entrainement",
+    "badge_style": "official",
+    "badge": "LOT DE 10",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Pack 10 Chasubles Respirantes Mesh",
+    "description": "Tissu ultra-léger séchage rapide, 5 vert fluo + 5 orange fluo.",
+    "sizes": [
+      "Senior (L/XL)",
+      "Junior (M)"
+    ],
+    "price_gnf": 35
+  },
+  {
+    "sort_order": 34,
+    "category": "entrainement",
+    "badge_style": "pro",
+    "badge": "HAIES D'AGILITÉ",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA SPORTS",
+    "name": "Haies d'Agilité Réglables (Lot de 6)",
+    "description": "Hauteur modifiable 15cm / 23cm / 30cm pour travail d'impulsion et pliométrie.",
+    "sizes": [
+      "Set de 6 Haies"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 35,
+    "category": "entrainement",
+    "badge_style": "pro",
+    "badge": "PARACHUTE SPRINT",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "SKLZ SPEED",
+    "name": "Parachute de Vitesse Sprint 54 Pouces",
+    "description": "Résistance progressive jusqu'à 15kg pour développer l'accélération explosive.",
+    "sizes": [
+      "Taille Unique"
+    ],
+    "price_gnf": 29
+  },
+  {
+    "sort_order": 36,
+    "category": "entrainement",
+    "badge_style": "bestseller",
+    "badge": "COUP FRANC",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA DUMMY",
+    "name": "Mannequins de Coup Franc Gonflables (Paire)",
+    "description": "Hauteur 1.85m avec base à lester d'eau pour retour automatique debout.",
+    "sizes": [
+      "Paire (2 Mannequins)"
+    ],
+    "price_gnf": 95
+  },
+  {
+    "sort_order": 37,
+    "category": "entrainement",
+    "badge_style": "pro",
+    "badge": "PHYSIQUE",
+    "image_url": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80",
+    "brand": "THERABAND SPORT",
+    "name": "Élastiques de Résistance Physique (Set de 3)",
+    "description": "3 niveaux de tension (Leger, Moyen, Fort) pour renforcement des fessiers et cuisses.",
+    "sizes": [
+      "3 Niveaux"
+    ],
+    "price_gnf": 25
+  },
+  {
+    "sort_order": 38,
+    "category": "entrainement",
+    "badge_style": "bestseller",
+    "badge": "MINI-BUTS",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "KIPSTA TARGET",
+    "name": "Mini-Buts Pliables Pop-up (Paire)",
+    "description": "Dépliage instantané 1.2m x 0.8m avec sac de transport et piquets de fixation.",
+    "sizes": [
+      "120 x 80 cm"
+    ],
+    "price_gnf": 59
+  },
+  {
+    "sort_order": 39,
+    "category": "entrainement",
+    "badge_style": "official",
+    "badge": "TRAVAIL SOLO",
+    "image_url": "https://images.unsplash.com/photo-1614632537190-23e4146777db?auto=format&fit=crop&w=600&q=80",
+    "brand": "STAR-COLLAR",
+    "name": "Ceinture d'Entraînement Solo Pass & Control",
+    "description": "Cordon élastique réglable 2m à 6m pour travailler les passes et contrôles en solo.",
+    "sizes": [
+      "Taille Ajustable"
+    ],
+    "price_gnf": 18
+  },
+  {
+    "sort_order": 40,
+    "category": "entrainement",
+    "badge_style": "pro",
+    "badge": "DUO SPRINT",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "SKLZ RESIST",
+    "name": "Élastique de Traction Duo Sprint 3m",
+    "description": "Harnais double pour travail de vitesse sous résistance avec partenaire.",
+    "sizes": [
+      "3 mètres"
+    ],
+    "price_gnf": 38
+  },
+  {
+    "sort_order": 41,
+    "category": "terrain",
+    "badge_style": "bestseller",
+    "badge": "REBOUTEMENT",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "NET WORLD SPORTS",
+    "name": "Filets de But Réglementaire Senior (Paire)",
+    "description": "Fil polypropylène 4mm ultra-résistant aux UV et frappes lourdes 7.32m x 2.44m.",
+    "sizes": [
+      "7.32m x 2.44m"
+    ],
+    "price_gnf": 135
+  },
+  {
+    "sort_order": 42,
+    "category": "terrain",
+    "badge_style": "pro",
+    "badge": "DOUBLE FACE",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA REBOUNDER",
+    "name": "Rebondeur Tactique Double Face Pro",
+    "description": "Cadre 1m x 1m inclinable avec filet tendu pour répétition des volées et passes.",
+    "sizes": [
+      "1m x 1m Pro"
+    ],
+    "price_gnf": 89
+  },
+  {
+    "sort_order": 43,
+    "category": "terrain",
+    "badge_style": "pro",
+    "badge": "RANGEMENT TERRAIN",
+    "image_url": "https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA CART",
+    "name": "Chariot Porte-Ballons à Roulettes Acier",
+    "description": "Structure rabattable verrouillable pouvant contenir jusqu'à 20 ballons gonflés.",
+    "sizes": [
+      "Capacité 20 Ballons"
+    ],
+    "price_gnf": 79
+  },
+  {
+    "sort_order": 44,
+    "category": "terrain",
+    "badge_style": "official",
+    "badge": "LOT DE 12",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "AGILITY POLE",
+    "name": "Piquets d'Agilité Flexibles (Lot de 12)",
+    "description": "Piquets 1.70m à ressorts de flexion avec pointe acier pour plantage terrain.",
+    "sizes": [
+      "1.70m (x12)"
+    ],
+    "price_gnf": 49
+  },
+  {
+    "sort_order": 45,
+    "category": "terrain",
+    "badge_style": "bestseller",
+    "badge": "COMPRESSEUR",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "AIR-PUMP PRO",
+    "name": "Compresseur Électrique de Ballons 220V",
+    "description": "Gonflage ultra-rapide avec manomètre digital de précision et embouts universels.",
+    "sizes": [
+      "Compact 220V"
+    ],
+    "price_gnf": 68
+  },
+  {
+    "sort_order": 46,
+    "category": "terrain",
+    "badge_style": "pro",
+    "badge": "MUR COUP FRANC",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA WALL",
+    "name": "Mur de Coup Franc 5 Mannequins Acier",
+    "description": "Structure sur roulettes 1.80m de haut pour travailler les tirs brossés.",
+    "sizes": [
+      "5 Mannequins Acier"
+    ],
+    "price_gnf": 240
+  },
+  {
+    "sort_order": 47,
+    "category": "terrain",
+    "badge_style": "official",
+    "badge": "ARBITRAGE",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "REFLEX ARBITRE",
+    "name": "Drapeaux de Touche Arbitre Reflex (Paire)",
+    "description": "Paire de drapeaux à damier jaune/rouge avec poignées rotatives ergonomiques.",
+    "sizes": [
+      "Paire Drapeaux"
+    ],
+    "price_gnf": 29
+  },
+  {
+    "sort_order": 48,
+    "category": "terrain",
+    "badge_style": "official",
+    "badge": "TACTIQUE COACH",
+    "image_url": "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Tableau Tactique Magnétique Coach 45x30cm",
+    "description": "Double face terrain entier / demi-terrain avec pions magnétiques et marqueur effaçable.",
+    "sizes": [
+      "45 x 30 cm"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 49,
+    "category": "terrain",
+    "badge_style": "pro",
+    "badge": "TRAÇAGE 50M",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "FIELD-LINE",
+    "name": "Mètre Ruban de Traçage Terrain 50m",
+    "description": "Ruban fibre de verre indéformable en boîtier manivelle haute résistance.",
+    "sizes": [
+      "50 mètres"
+    ],
+    "price_gnf": 32
+  },
+  {
+    "sort_order": 50,
+    "category": "terrain",
+    "badge_style": "bestseller",
+    "badge": "BANC PLIABLE",
+    "image_url": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
+    "brand": "FORZA BENCH",
+    "name": "Banc de Touche Pliable 6 Places",
+    "description": "Banc pliable accordéon instantané avec dossier et sac de rangement renforcé.",
+    "sizes": [
+      "6 Places Senior"
+    ],
+    "price_gnf": 110
+  },
+  {
+    "sort_order": 51,
+    "category": "accessoires",
+    "badge_style": "bestseller",
+    "badge": "Catalogue",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "MEDI-FOOTBALL",
+    "name": "Trousse de Premier Secours & Spray Froid",
+    "description": "Sac étanche complet avec bandages, stéri-strips, compresses, ciseaux et spray froid.",
+    "sizes": [
+      "Mallette Complète"
+    ],
+    "price_gnf": 49
+  },
+  {
+    "sort_order": 52,
+    "category": "accessoires",
+    "badge_style": "official",
+    "badge": "OFFICIEL 2026",
+    "image_url": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Sac à Dos Ergonomique Académie",
+    "description": "Compartiment chaussures séparé, poche ballon filet et bretelles matelassées.",
+    "sizes": [
+      "35 Litres"
+    ],
+    "price_gnf": 39
+  },
+  {
+    "sort_order": 53,
+    "category": "accessoires",
+    "badge_style": "pro",
+    "badge": "ISOTHERME 1L",
+    "image_url": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+    "brand": "HYDRO-SPORT",
+    "name": "Gourde Isotherme 1L Inox FADY",
+    "description": "Garde les boissons froides pendant 24h avec bouchon paille sport anti-fuite.",
+    "sizes": [
+      "1 Litre Inox"
+    ],
+    "price_gnf": 19
+  },
+  {
+    "sort_order": 54,
+    "category": "accessoires",
+    "badge_style": "pro",
+    "badge": "LOT DE 6",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "STRAP-PRO",
+    "name": "Strap Médical Élastique (Lot de 6)",
+    "description": "Bande de contention cohésive 5cm x 4.5m sans colle pour chevilles et poignets.",
+    "sizes": [
+      "Set de 6 Rouleaux"
+    ],
+    "price_gnf": 16
+  },
+  {
+    "sort_order": 55,
+    "category": "accessoires",
+    "badge_style": "bestseller",
+    "badge": "BOMBE FROID",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "CRYOSPRAY",
+    "name": "Bombe de Froid Antalgique 400ml",
+    "description": "Soulagement instantané des contusions, entorses et béquilles sur le terrain.",
+    "sizes": [
+      "Flacon 400ml"
+    ],
+    "price_gnf": 12
+  },
+  {
+    "sort_order": 56,
+    "category": "accessoires",
+    "badge_style": "official",
+    "badge": "SAC DUFFEL 80L",
+    "image_url": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Sac de Sport Grand Volume Voyage 80L",
+    "description": "Fond imperméable renforcé, multiples poches zippées et sangles de portage.",
+    "sizes": [
+      "80 Litres"
+    ],
+    "price_gnf": 55
+  },
+  {
+    "sort_order": 57,
+    "category": "accessoires",
+    "badge_style": "pro",
+    "badge": "MASSAGE",
+    "image_url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    "brand": "PHYSIO-GEL",
+    "name": "Gel de Massage Chauffant Avant-Effort",
+    "description": "Prépare les muscles et tendons aux efforts intenses par temps froid (Tube 250ml).",
+    "sizes": [
+      "Tube 250ml"
+    ],
+    "price_gnf": 14
+  },
+  {
+    "sort_order": 58,
+    "category": "accessoires",
+    "badge_style": "official",
+    "badge": "PORTE-GOURDES",
+    "image_url": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+    "brand": "HYDRO-CARRIER",
+    "name": "Porte-Gourdes Pliable + 8 Bouteilles 750ml",
+    "description": "Panier pliable en plastique rigide avec 8 gourdes sport à valve étanche.",
+    "sizes": [
+      "8 Bouteilles 750ml"
+    ],
+    "price_gnf": 34
+  },
+  {
+    "sort_order": 59,
+    "category": "accessoires",
+    "badge_style": "official",
+    "badge": "SUR-MESURE",
+    "image_url": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=600&q=80",
+    "brand": "ACADÉMIE FADY OFFICIAL",
+    "name": "Protège-Tibias Personnalisés FADY",
+    "description": "Personnalisation gratuite avec numéro, prénom et drapeau de votre choix.",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price_gnf": 45
+  },
+  {
+    "sort_order": 60,
+    "category": "accessoires",
+    "badge_style": "pro",
+    "badge": "RÉCUPÉRATION",
+    "image_url": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
+    "brand": "RECOVERY-SOX",
+    "name": "Chaussettes de Compression Récupération",
+    "description": "Accélère l'élimination des toxines et soulage la fatigue musculaire après match.",
+    "sizes": [
+      "39-41",
+      "42-44",
+      "45-47"
+    ],
+    "price_gnf": 22
+  }
+]
