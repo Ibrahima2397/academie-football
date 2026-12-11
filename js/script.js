@@ -122,7 +122,7 @@ const translations = {
         loginBtn: "Connexion",
         signupBtn: "Inscription",
         notifTitle: "Alertes & Notifications",
-        notifMatchTitle: "Match U17 ce samedi",
+        notifMatchTitle: "Match U10-U12 ce samedi",
         notifMatchDesc: "Victoire 3-1 contre Labé FC au Stade Régional.",
         notifTrainingTitle: "Session de détection",
         notifTrainingDesc: "Inscriptions ouvertes pour la promo 2026.",
@@ -134,7 +134,7 @@ const translations = {
         loginBtn: "Login",
         signupBtn: "Register",
         notifTitle: "Alerts & Notifications",
-        notifMatchTitle: "U17 Match this Saturday",
+        notifMatchTitle: "U10-U12 Match this Saturday",
         notifMatchDesc: "3-1 Victory against Labé FC at the Regional Stadium.",
         notifTrainingTitle: "Scouting Session",
         notifTrainingDesc: "Registration open for class of 2026.",
@@ -298,15 +298,15 @@ async function loadTrainings() {
         'Terrain Principal': 'Grand Stade Régional de Labé'
     };
     const fallbackTrainings = [
-        { day_of_week: 'Lundi', start_time: '10h00', end_time: '12h00', team_name: 'U17 Régional', location: 'Terrain de Fadi' },
-        { day_of_week: 'Lundi', start_time: '16h30', end_time: '18h30', team_name: 'Seniors D1', location: 'Terrain de Tata' },
-        { day_of_week: 'Lundi', start_time: '19h00', end_time: '20h30', team_name: 'U15 Régional', location: 'Grand Stade Régional de Labé' },
-        { day_of_week: 'Mercredi', start_time: '15h00', end_time: '16h00', team_name: 'U17 Régional', location: 'Terrain de Fadi' },
-        { day_of_week: 'Mercredi', start_time: '16h30', end_time: '17h30', team_name: 'Seniors D1', location: 'Terrain de Tata' },
-        { day_of_week: 'Mercredi', start_time: '18h00', end_time: '19h30', team_name: 'U15 Régional', location: 'Grand Stade Régional de Labé' },
-        { day_of_week: 'Vendredi', start_time: '17h00', end_time: '18h00', team_name: 'U17 Régional', location: 'Terrain de Fadi' },
-        { day_of_week: 'Vendredi', start_time: '18h30', end_time: '19h30', team_name: 'Seniors D1', location: 'Terrain de Tata' },
-        { day_of_week: 'Vendredi', start_time: '20h00', end_time: '21h30', team_name: 'U15 Régional', location: 'Grand Stade Régional de Labé' },
+        { day_of_week: 'Lundi', start_time: '10h00', end_time: '12h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Lundi', start_time: '16h30', end_time: '18h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
+        { day_of_week: 'Lundi', start_time: '19h00', end_time: '20h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
+        { day_of_week: 'Mercredi', start_time: '15h00', end_time: '16h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Mercredi', start_time: '16h30', end_time: '17h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
+        { day_of_week: 'Mercredi', start_time: '18h00', end_time: '19h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
+        { day_of_week: 'Vendredi', start_time: '17h00', end_time: '18h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Vendredi', start_time: '18h30', end_time: '19h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
+        { day_of_week: 'Vendredi', start_time: '20h00', end_time: '21h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
         { day_of_week: 'Samedi', start_time: '09h00', end_time: '11h00', team_name: 'Matchs', location: 'Grand Stade Régional de Labé' },
         { day_of_week: 'Samedi', start_time: '14h00', end_time: '16h00', team_name: 'Matchs', location: 'Grand Stade Régional de Labé' }
     ];
@@ -407,7 +407,7 @@ async function loadCategories() {
                 const card = document.createElement('div');
                 card.className = 'programme-card';
                 
-                const avatarName = cat.id === 1 ? 'U17' : (cat.id === 2 ? 'SENIORS' : 'U15');
+                const avatarName = cat.id === 1 ? 'U10-U12' : (cat.id === 2 ? 'U13-U15' : 'Vétérans');
                 const bg = cat.id === 1 ? 'f59e0b' : (cat.id === 2 ? '1e3a8a' : 'dc2626');
                 const color = cat.id === 2 ? 'f59e0b' : 'ffffff';
                 

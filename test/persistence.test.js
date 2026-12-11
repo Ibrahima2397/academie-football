@@ -49,9 +49,13 @@ test('applique une migration versionnée sur une base historique sans perdre les
     await run(db, 'CREATE TABLE teams (id INTEGER PRIMARY KEY, name TEXT)');
     await run(db, 'CREATE TABLE trainings (id INTEGER PRIMARY KEY, day_of_week TEXT, start_time TEXT, end_time TEXT, location TEXT)');
     await run(db, 'INSERT INTO categories VALUES (1, ?, ?, 50)', ['Enfants (U8-U12)', 'Ancienne catégorie']);
+    await run(db, 'INSERT INTO categories VALUES (2, ?, ?, 75)', ['Seniors D1', 'Équipe senior engagée en Division 1']);
+    await run(db, 'INSERT INTO categories VALUES (3, ?, ?, 120)', ['U15 Régional', 'Équipe U15 engagée au niveau régional']);
     await run(db, 'INSERT INTO players VALUES (1, ?, ?)', ['Awa', 'Diallo']);
     await run(db, 'INSERT INTO gallery_media VALUES (1, ?)', ['legacy.jpg']);
     await run(db, 'INSERT INTO teams VALUES (1, ?)', ['U10 Elite']);
+    await run(db, 'INSERT INTO teams VALUES (2, ?)', ['Seniors D1']);
+    await run(db, 'INSERT INTO teams VALUES (3, ?)', ['U15 Régional']);
     await run(db, 'INSERT INTO trainings VALUES (1, ?, ?, ?, ?)', [
         'Lundi', '17h00', '18h00', 'Terrain Sud'
     ]);
@@ -70,10 +74,24 @@ test('applique une migration versionnée sur une base historique sans perdre les
     assert.ok(galleryColumns.some((column) => column.name === 'is_approved'));
     assert.equal((await get(db, 'SELECT firstname FROM players WHERE id = 1')).firstname, 'Awa');
     assert.equal((await get(db, 'SELECT is_approved FROM gallery_media WHERE id = 1')).is_approved, 0);
-    assert.equal((await get(db, 'SELECT name, currency FROM categories WHERE id = 1')).name, 'U17 Régional');
-    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 1')).name, 'U17 Régional');
+    const category = await get(db, 'SELECT name, description, price_per_month, currency FROM categories WHERE id = 1');
+    assert.equal(category.name, 'U10-U12 Régional');
+    assert.equal(category.description, 'Équipe U10-U12 engagée au niveau régional');
+    assert.equal(category.price_per_month, 50);
+    assert.equal(category.currency, 'GNF');
+    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 1')).name, 'U10-U12 Régional');
+    const youthCategory = await get(db, 'SELECT name, description, price_per_month FROM categories WHERE id = 2');
+    assert.equal(youthCategory.name, 'U13-U15');
+    assert.equal(youthCategory.description, 'Équipe de formation des jeunes U13 à U15');
+    assert.equal(youthCategory.price_per_month, 75);
+    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 2')).name, 'U13-U15');
+    const veteransCategory = await get(db, 'SELECT name, description, price_per_month FROM categories WHERE id = 3');
+    assert.equal(veteransCategory.name, 'Les Vétérans de Fady');
+    assert.equal(veteransCategory.description, 'Équipe des vétérans de l’Académie FADY Football');
+    assert.equal(veteransCategory.price_per_month, 120);
+    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 3')).name, 'Les Vétérans de Fady');
     assert.equal((await get(db, 'SELECT start_time, location FROM trainings WHERE id = 1')).start_time, '10h00');
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 4);
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 7);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

@@ -2,7 +2,10 @@ const migrations = [
     require('./001-preserve-legacy-data'),
     require('./002-persist-auth-sessions'),
     require('./003-normalize-legacy-club-data'),
-    require('./004-membership-payments')
+    require('./004-membership-payments'),
+    require('./005-rename-u17-category'),
+    require('./006-rename-seniors-category'),
+    require('./007-rename-u15-category')
 ];
 
 function run(db, sql, parameters = []) {

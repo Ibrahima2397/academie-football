@@ -73,6 +73,11 @@ test('démarre avec les données publiques essentielles', async () => {
     const products = await request.get('/api/products');
     assert.equal(products.status, 200);
     assert.ok(Array.isArray(products.body));
+
+    const youthCategory = categories.body.find((category) => category.id === 2);
+    assert.equal(youthCategory.name, 'U13-U15');
+    const veteransCategory = categories.body.find((category) => category.id === 3);
+    assert.equal(veteransCategory.name, 'Les Vétérans de Fady');
 });
 
 test('authentifie un administrateur et refuse les utilisateurs sans droit', async () => {
@@ -149,7 +154,7 @@ test('crée une inscription joueur et expose son profil', async () => {
         .get('/api/profile')
         .set('Authorization', `Bearer ${playerToken}`);
     assert.equal(details.status, 200);
-    assert.equal(details.body.player.category_name, 'U17 Régional');
+    assert.equal(details.body.player.category_name, 'U10-U12 Régional');
     assert.equal(details.body.player.inscription_status, 'en_attente');
 
     const period = new Date().toISOString().slice(0, 7);

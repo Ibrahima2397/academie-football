@@ -93,9 +93,9 @@ const db = new sqlite3.Database(databasePath, (err) => {
             )`, () => {
                 // Insertion des catégories par défaut
                 const stmt = db.prepare("INSERT OR IGNORE INTO categories (id, name, description, price_per_month) VALUES (?, ?, ?, ?)");
-                stmt.run(1, 'U17 Régional', 'Équipe U17 engagée au niveau régional', 50);
-                stmt.run(2, 'Seniors D1', 'Équipe senior engagée en Division 1', 75);
-                stmt.run(3, 'U15 Régional', 'Équipe U15 engagée au niveau régional', 120);
+                stmt.run(1, 'U10-U12 Régional', 'Équipe U10-U12 engagée au niveau régional', 50);
+                stmt.run(2, 'U13-U15', 'Équipe de formation des jeunes U13 à U15', 75);
+                stmt.run(3, 'Les Vétérans de Fady', 'Équipe des vétérans de l’Académie FADY Football', 120);
                 stmt.finalize((finalizeError) => {
                     if (finalizeError) console.error('Erreur lors de l’initialisation des catégories:', finalizeError.message);
                 });
@@ -376,9 +376,9 @@ const db = new sqlite3.Database(databasePath, (err) => {
                     VALUES (3, 4, 'Préparateur physique agréé, focalisé sur la transition vers le niveau pro.', 'U18 / Élite', 12)`);
 
             // 4. Équipes
-            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (1, 'U17 Régional', 1, 1)`);
-            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (2, 'Seniors D1', 2, 2)`);
-            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (3, 'U15 Régional', 3, 3)`);
+            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (1, 'U10-U12 Régional', 1, 1)`);
+            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (2, 'U13-U15', 2, 2)`);
+            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (3, 'Les Vétérans de Fady', 3, 3)`);
 
             // 5. Entraînements (lundi, mercredi, vendredi, samedi)
             // Lundi
