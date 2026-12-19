@@ -269,15 +269,30 @@ async function loadTeams() {
             teams.forEach(team => {
                 const card = document.createElement('div');
                 card.className = 'equipe-card';
-                card.innerHTML = `
-                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(team.coach_name || 'Coach')}&background=f59e0b&color=fff&size=128" alt="Coach ${team.coach_name}" class="coach-photo">
-                    <div class="equipe-info">
-                        <h3>${team.name}</h3>
-                        <p><strong>Entraîneur:</strong> ${team.coach_name || 'Non assigné'}</p>
-                        <p><strong>Catégorie:</strong> ${team.category_name || 'Non spécifiée'}</p>
-                        <p><strong>Joueurs:</strong> ${team.player_count}</p>
-                    </div>
-                `;
+                const coachName = team.coach_name || 'Non assigné';
+                const photo = document.createElement(team.coach_photo_url ? 'img' : 'div');
+                photo.className = `coach-photo${team.coach_photo_url ? '' : ' coach-photo-placeholder'}`;
+                if (team.coach_photo_url) {
+                    photo.src = team.coach_photo_url;
+                    photo.alt = `Photo de l’entraîneur ${coachName}`;
+                } else {
+                    photo.textContent = 'FADY';
+                    photo.setAttribute('aria-label', 'Photo de l’entraîneur non disponible');
+                }
+
+                const info = document.createElement('div');
+                info.className = 'equipe-info';
+                [
+                    ['h3', team.name],
+                    ['p', `Entraîneur : ${coachName}`],
+                    ['p', `Catégorie : ${team.category_name || 'Non spécifiée'}`],
+                    ['p', `Joueurs : ${team.player_count}`]
+                ].forEach(([tag, value]) => {
+                    const element = document.createElement(tag);
+                    element.textContent = value;
+                    info.appendChild(element);
+                });
+                card.append(photo, info);
                 grid.appendChild(card);
             });
         }
@@ -298,13 +313,13 @@ async function loadTrainings() {
         'Terrain Principal': 'Grand Stade Régional de Labé'
     };
     const fallbackTrainings = [
-        { day_of_week: 'Lundi', start_time: '10h00', end_time: '12h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Lundi', start_time: '10h00', end_time: '12h00', team_name: 'U10-U12', location: 'Terrain de Fadi' },
         { day_of_week: 'Lundi', start_time: '16h30', end_time: '18h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
         { day_of_week: 'Lundi', start_time: '19h00', end_time: '20h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
-        { day_of_week: 'Mercredi', start_time: '15h00', end_time: '16h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Mercredi', start_time: '15h00', end_time: '16h00', team_name: 'U10-U12', location: 'Terrain de Fadi' },
         { day_of_week: 'Mercredi', start_time: '16h30', end_time: '17h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
         { day_of_week: 'Mercredi', start_time: '18h00', end_time: '19h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
-        { day_of_week: 'Vendredi', start_time: '17h00', end_time: '18h00', team_name: 'U10-U12 Régional', location: 'Terrain de Fadi' },
+        { day_of_week: 'Vendredi', start_time: '17h00', end_time: '18h00', team_name: 'U10-U12', location: 'Terrain de Fadi' },
         { day_of_week: 'Vendredi', start_time: '18h30', end_time: '19h30', team_name: 'U13-U15', location: 'Terrain de Tata' },
         { day_of_week: 'Vendredi', start_time: '20h00', end_time: '21h30', team_name: 'Les Vétérans de Fady', location: 'Grand Stade Régional de Labé' },
         { day_of_week: 'Samedi', start_time: '09h00', end_time: '11h00', team_name: 'Matchs', location: 'Grand Stade Régional de Labé' },

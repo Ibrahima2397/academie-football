@@ -9,11 +9,13 @@ const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'academie-test-
 const databasePath = path.join(temporaryDirectory, 'academie.db');
 const galleryDirectory = path.join(temporaryDirectory, 'gallery');
 const directorDirectory = path.join(temporaryDirectory, 'directors');
+const coachDirectory = path.join(temporaryDirectory, 'coaches');
 
 process.env.NODE_ENV = 'test';
 process.env.ACADEMIE_DB_PATH = databasePath;
 process.env.GALLERY_UPLOAD_DIR = galleryDirectory;
 process.env.DIRECTOR_UPLOAD_DIR = directorDirectory;
+process.env.COACH_UPLOAD_DIR = coachDirectory;
 process.env.ADMIN_BOOTSTRAP_PASSWORD = 'ProfessionalTest123!';
 
 const { app, db, databaseReady, closeDatabase } = require('../server');
@@ -74,6 +76,13 @@ test('démarre avec les données publiques essentielles', async () => {
     assert.equal(products.status, 200);
     assert.ok(Array.isArray(products.body));
 
+    const teams = await request.get('/api/teams');
+    assert.equal(teams.status, 200);
+    assert.equal(teams.body.find((team) => team.id === 1).name, 'U10-U12');
+    assert.equal(teams.body.find((team) => team.id === 1).coach_photo_url, null);
+
+    const firstCategory = categories.body.find((category) => category.id === 1);
+    assert.equal(firstCategory.name, 'U10-U12');
     const youthCategory = categories.body.find((category) => category.id === 2);
     assert.equal(youthCategory.name, 'U13-U15');
     const veteransCategory = categories.body.find((category) => category.id === 3);
@@ -124,6 +133,45 @@ test('authentifie un administrateur et refuse les utilisateurs sans droit', asyn
         .set('Authorization', `Bearer ${playerToken}`);
     assert.equal(denied.status, 403);
 
+    const forbiddenPhotoUpload = await request
+        .post('/api/admin/teams/1/coach-photo')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .attach('photo', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), {
+            filename: 'coach.png',
+            contentType: 'image/png'
+        });
+    assert.equal(forbiddenPhotoUpload.status, 403);
+
+    const invalidImage = await request
+        .post('/api/admin/teams/1/coach-photo')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('photo', Buffer.from('not an image'), {
+            filename: 'coach.png',
+            contentType: 'image/png'
+        });
+    assert.equal(invalidImage.status, 400);
+
+    const imageBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const uploaded = await request
+        .post('/api/admin/teams/1/coach-photo')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('photo', imageBytes, { filename: 'coach.png', contentType: 'image/png' });
+    assert.equal(uploaded.status, 200);
+    assert.match(uploaded.body.photo_url, /^\/uploads\/coaches\/[a-f0-9]{36}\.png$/);
+
+    const teamsWithPhoto = await request.get('/api/teams');
+    assert.equal(teamsWithPhoto.body.find((team) => team.id === 1).coach_photo_url, uploaded.body.photo_url);
+    const publicPhoto = await request.get(uploaded.body.photo_url);
+    assert.equal(publicPhoto.status, 200);
+    assert.deepEqual(publicPhoto.body, imageBytes);
+
+    const removed = await request
+        .delete('/api/admin/teams/1/coach-photo')
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(removed.status, 200);
+    const teamsWithoutPhoto = await request.get('/api/teams');
+    assert.equal(teamsWithoutPhoto.body.find((team) => team.id === 1).coach_photo_url, null);
+
     const logout = await request
         .post('/api/logout')
         .set('Authorization', `Bearer ${playerToken}`);
@@ -154,7 +202,7 @@ test('crée une inscription joueur et expose son profil', async () => {
         .get('/api/profile')
         .set('Authorization', `Bearer ${playerToken}`);
     assert.equal(details.status, 200);
-    assert.equal(details.body.player.category_name, 'U10-U12 Régional');
+    assert.equal(details.body.player.category_name, 'U10-U12');
     assert.equal(details.body.player.inscription_status, 'en_attente');
 
     const period = new Date().toISOString().slice(0, 7);

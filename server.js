@@ -23,6 +23,7 @@ const PORT = process.env.PORT || 3000;
 const databasePath = process.env.ACADEMIE_DB_PATH || path.join(__dirname, 'academie.db');
 const galleryUploadDirectory = process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, 'uploads', 'gallery');
 const directorUploadDirectory = process.env.DIRECTOR_UPLOAD_DIR || path.join(__dirname, 'uploads', 'directors');
+const coachUploadDirectory = process.env.COACH_UPLOAD_DIR || path.join(__dirname, 'uploads', 'coaches');
 const catalogSeed = require('./data/catalog-seed.json');
 const productCategories = ['equipements-joueur', 'gardien', 'ballons', 'entrainement', 'terrain', 'accessoires'];
 const productBadgeStyles = new Set(['', 'bestseller', 'official', 'pro']);
@@ -47,6 +48,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_BOOTSTRAP_PASSWO
 
 fs.mkdirSync(galleryUploadDirectory, { recursive: true });
 fs.mkdirSync(directorUploadDirectory, { recursive: true });
+fs.mkdirSync(coachUploadDirectory, { recursive: true });
 
 // Middleware
 configureSecurity(app);
@@ -58,6 +60,7 @@ app.use('/js', express.static(path.join(__dirname, 'js'), { index: false }));
 app.use('/images', express.static(path.join(__dirname, 'images'), { index: false }));
 app.use('/html', express.static(path.join(__dirname, 'html'), { index: false }));
 app.use('/uploads/directors', express.static(directorUploadDirectory, { index: false }));
+app.use('/uploads/coaches', express.static(coachUploadDirectory, { index: false }));
 app.get(['/', '/index.html'], (req, res, next) => {
     res.sendFile(path.join(__dirname, 'index.html'), (err) => {
         if (err) next(err);
@@ -93,7 +96,7 @@ const db = new sqlite3.Database(databasePath, (err) => {
             )`, () => {
                 // Insertion des catégories par défaut
                 const stmt = db.prepare("INSERT OR IGNORE INTO categories (id, name, description, price_per_month) VALUES (?, ?, ?, ?)");
-                stmt.run(1, 'U10-U12 Régional', 'Équipe U10-U12 engagée au niveau régional', 50);
+                stmt.run(1, 'U10-U12', 'Équipe de formation des jeunes U10 à U12', 50);
                 stmt.run(2, 'U13-U15', 'Équipe de formation des jeunes U13 à U15', 75);
                 stmt.run(3, 'Les Vétérans de Fady', 'Équipe des vétérans de l’Académie FADY Football', 120);
                 stmt.finalize((finalizeError) => {
@@ -376,7 +379,7 @@ const db = new sqlite3.Database(databasePath, (err) => {
                     VALUES (3, 4, 'Préparateur physique agréé, focalisé sur la transition vers le niveau pro.', 'U18 / Élite', 12)`);
 
             // 4. Équipes
-            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (1, 'U10-U12 Régional', 1, 1)`);
+            db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (1, 'U10-U12', 1, 1)`);
             db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (2, 'U13-U15', 2, 2)`);
             db.run(`INSERT OR IGNORE INTO teams (id, name, category_id, coach_id) VALUES (3, 'Les Vétérans de Fady', 3, 3)`);
 
@@ -1233,7 +1236,7 @@ app.put('/api/admin/categories/:id', isAdmin, (req, res) => {
 // 2. Obtenir les équipes (avec détails)
 app.get('/api/teams', (req, res) => {
     const query = `
-        SELECT t.id, t.name, c.name AS category_name, u.fullname AS coach_name,
+        SELECT t.id, t.name, t.coach_photo_url, c.name AS category_name, u.fullname AS coach_name,
                (SELECT COUNT(*) FROM players p WHERE p.team_id = t.id) AS player_count
         FROM teams t
         LEFT JOIN categories c ON t.category_id = c.id
@@ -1652,6 +1655,115 @@ app.post('/api/admin/teams', isAdmin, (req, res) => {
             if (err) return res.status(500).json({ message: 'Erreur lors de la création.' });
             res.status(201).json({ message: 'Équipe créée avec succès !', teamId: this.lastID });
         });
+});
+
+const coachMimeExtensions = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp'
+};
+
+const coachPhotoUpload = multer({
+    storage: multer.diskStorage({
+        destination: coachUploadDirectory,
+        filename(req, file, callback) {
+            callback(null, `${crypto.randomBytes(18).toString('hex')}${coachMimeExtensions[file.mimetype]}`);
+        }
+    }),
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    fileFilter(req, file, callback) {
+        if (!coachMimeExtensions[file.mimetype]) {
+            return callback(new Error('Formats acceptés : JPG, PNG ou WebP.'));
+        }
+        callback(null, true);
+    }
+});
+
+function handleCoachPhotoUpload(req, res, next) {
+    coachPhotoUpload.single('photo')(req, res, (error) => {
+        if (!error) return next();
+        if (req.file) removeCoachPhotoFile(req.file);
+        const status = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        const message = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE'
+            ? 'La photo doit faire moins de 5 Mo.'
+            : error.message;
+        res.status(status).json({ message });
+    });
+}
+
+function removeCoachPhotoFile(file) {
+    if (!file) return;
+    fs.unlink(file.path, (error) => {
+        if (error && error.code !== 'ENOENT') {
+            console.error('Impossible de nettoyer une photo d’entraîneur:', error.message);
+        }
+    });
+}
+
+function removeStoredCoachPhoto(photoUrl) {
+    const prefix = '/uploads/coaches/';
+    if (typeof photoUrl !== 'string' || !photoUrl.startsWith(prefix)) return;
+    const filename = photoUrl.slice(prefix.length);
+    if (!/^[a-f0-9]{36}\.(jpg|png|webp)$/.test(filename)) return;
+
+    fs.unlink(path.join(coachUploadDirectory, filename), (error) => {
+        if (error && error.code !== 'ENOENT') {
+            console.error('Impossible de supprimer une ancienne photo d’entraîneur:', error.message);
+        }
+    });
+}
+
+app.post('/api/admin/teams/:id/coach-photo', isAdmin, handleCoachPhotoUpload, (req, res) => {
+    const teamId = Number(req.params.id);
+    const photo = req.file;
+    if (!Number.isSafeInteger(teamId) || teamId < 1) {
+        removeCoachPhotoFile(photo);
+        return res.status(400).json({ message: 'Identifiant d’équipe invalide.' });
+    }
+    if (!photo || !hasValidMediaSignature(photo)) {
+        removeCoachPhotoFile(photo);
+        return res.status(400).json({ message: 'Ajoutez une image JPG, PNG ou WebP valide.' });
+    }
+
+    db.get('SELECT coach_photo_url FROM teams WHERE id = ?', [teamId], (findError, team) => {
+        if (findError) {
+            removeCoachPhotoFile(photo);
+            return res.status(500).json({ message: 'Impossible de rechercher cette équipe.' });
+        }
+        if (!team) {
+            removeCoachPhotoFile(photo);
+            return res.status(404).json({ message: 'Équipe introuvable.' });
+        }
+
+        const photoUrl = `/uploads/coaches/${photo.filename}`;
+        db.run('UPDATE teams SET coach_photo_url = ? WHERE id = ?', [photoUrl, teamId], (updateError) => {
+            if (updateError) {
+                removeCoachPhotoFile(photo);
+                return res.status(500).json({ message: 'Impossible d’enregistrer la photo de l’entraîneur.' });
+            }
+            removeStoredCoachPhoto(team.coach_photo_url);
+            res.json({ message: 'La photo de l’entraîneur a été mise à jour.', photo_url: photoUrl });
+        });
+    });
+});
+
+app.delete('/api/admin/teams/:id/coach-photo', isAdmin, (req, res) => {
+    const teamId = Number(req.params.id);
+    if (!Number.isSafeInteger(teamId) || teamId < 1) {
+        return res.status(400).json({ message: 'Identifiant d’équipe invalide.' });
+    }
+
+    db.get('SELECT coach_photo_url FROM teams WHERE id = ?', [teamId], (findError, team) => {
+        if (findError) return res.status(500).json({ message: 'Impossible de rechercher cette équipe.' });
+        if (!team) return res.status(404).json({ message: 'Équipe introuvable.' });
+        if (!team.coach_photo_url) return res.json({ message: 'Aucune photo n’est enregistrée pour cette équipe.' });
+
+        db.run('UPDATE teams SET coach_photo_url = NULL WHERE id = ?', [teamId], (updateError) => {
+            if (updateError) return res.status(500).json({ message: 'Impossible de retirer la photo de l’entraîneur.' });
+            removeStoredCoachPhoto(team.coach_photo_url);
+            res.json({ message: 'La photo de l’entraîneur a été retirée.' });
+        });
+    });
 });
 
 // 8. Ajouter un entraînement

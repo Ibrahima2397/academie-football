@@ -69,17 +69,21 @@ test('applique une migration versionnée sur une base historique sans perdre les
     const galleryColumns = await new Promise((resolve, reject) => {
         db.all('PRAGMA table_info(gallery_media)', (error, rows) => error ? reject(error) : resolve(rows));
     });
+    const teamColumns = await new Promise((resolve, reject) => {
+        db.all('PRAGMA table_info(teams)', (error, rows) => error ? reject(error) : resolve(rows));
+    });
 
     assert.ok(playerColumns.some((column) => column.name === 'team_id'));
     assert.ok(galleryColumns.some((column) => column.name === 'is_approved'));
+    assert.ok(teamColumns.some((column) => column.name === 'coach_photo_url'));
     assert.equal((await get(db, 'SELECT firstname FROM players WHERE id = 1')).firstname, 'Awa');
     assert.equal((await get(db, 'SELECT is_approved FROM gallery_media WHERE id = 1')).is_approved, 0);
     const category = await get(db, 'SELECT name, description, price_per_month, currency FROM categories WHERE id = 1');
-    assert.equal(category.name, 'U10-U12 Régional');
-    assert.equal(category.description, 'Équipe U10-U12 engagée au niveau régional');
+    assert.equal(category.name, 'U10-U12');
+    assert.equal(category.description, 'Équipe de formation des jeunes U10 à U12');
     assert.equal(category.price_per_month, 50);
     assert.equal(category.currency, 'GNF');
-    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 1')).name, 'U10-U12 Régional');
+    assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 1')).name, 'U10-U12');
     const youthCategory = await get(db, 'SELECT name, description, price_per_month FROM categories WHERE id = 2');
     assert.equal(youthCategory.name, 'U13-U15');
     assert.equal(youthCategory.description, 'Équipe de formation des jeunes U13 à U15');
@@ -91,7 +95,7 @@ test('applique une migration versionnée sur une base historique sans perdre les
     assert.equal(veteransCategory.price_per_month, 120);
     assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 3')).name, 'Les Vétérans de Fady');
     assert.equal((await get(db, 'SELECT start_time, location FROM trainings WHERE id = 1')).start_time, '10h00');
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 7);
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 8);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

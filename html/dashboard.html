@@ -408,7 +408,7 @@
                         <form id="adminCreateTeamForm" class="dashboard-form">
                             <div class="form-group">
                                 <label for="teamName">Nom de l'équipe <span class="required">*</span></label>
-                                <input type="text" id="teamName" required placeholder="Ex. U10-U12 Régional">
+                                <input type="text" id="teamName" required placeholder="Ex. U10-U12">
                             </div>
                             <div class="form-group">
                                 <label for="teamCategory">Catégorie d'âge <span class="required">*</span></label>
@@ -476,6 +476,13 @@
                     <p>Activez les jours où l’Académie organise des entraînements. Les sept jours restent visibles dans le calendrier public.</p>
                     <div class="training-day-settings" id="trainingDaySettings" aria-live="polite"></div>
                     <p class="training-day-settings-status" id="trainingDaySettingsStatus" role="status"></p>
+                </div>
+
+                <div class="dashboard-card team-photo-admin-card">
+                    <h3><i class="fas fa-camera"></i> Photos des entraîneurs</h3>
+                    <p>Ajoutez ou remplacez le portrait affiché sur la carte publique de chaque équipe. JPG, PNG ou WebP, 5 Mo maximum.</p>
+                    <p class="team-photo-admin-status" id="adminTeamPhotosStatus" role="status" aria-live="polite"></p>
+                    <div class="admin-team-photos-grid" id="adminTeamPhotosList"></div>
                 </div>
 
                 <div class="dashboard-card director-admin-card">
@@ -563,6 +570,7 @@
     <!-- Alert helper & JS logic -->
     <script src="../js/script.js"></script>
     <script src="../js/directors-admin.js"></script>
+    <script src="../js/teams-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -596,6 +604,7 @@
             // Masquer les onglets selon le rôle
             configureTabs(user.role);
             window.initDirectorManagement(user.role);
+            window.initTeamPhotoManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');
@@ -812,6 +821,7 @@
                         showAlert('Équipe créée avec succès !', 'success');
                         this.reset();
                         await loadAdminManagementSelects();
+                        await window.refreshTeamPhotoManagement();
                     } else {
                         showAlert('Erreur de création.', 'error');
                     }
