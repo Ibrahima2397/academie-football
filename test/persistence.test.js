@@ -95,7 +95,8 @@ test('applique une migration versionnée sur une base historique sans perdre les
     assert.equal(veteransCategory.price_per_month, 120);
     assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 3')).name, 'Les Vétérans de Fady');
     assert.equal((await get(db, 'SELECT start_time, location FROM trainings WHERE id = 1')).start_time, '10h00');
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 8);
+    assert.equal((await get(db, "SELECT value FROM club_settings WHERE key = 'trophy_stars'")).value, '2');
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 9);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

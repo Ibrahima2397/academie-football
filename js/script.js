@@ -205,8 +205,101 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
+// Rendu dynamique des étoiles de trophées au-dessus des logos sur tout le site
+const MAX_VISIBLE_INDIVIDUAL_STARS = 10;
+
+function formatTrophyLabel(count) {
+    if (count === 0) return 'Aucun trophée enregistré';
+    return count === 1
+        ? '1 trophée remporté par l’Académie FADY Football'
+        : `${count} trophées remportés par l’Académie FADY Football`;
+}
+
+function renderTrophyStarsInto(container, rawCount) {
+    const parsed = Number.parseInt(rawCount, 10);
+    const count = Number.isSafeInteger(parsed) && parsed >= 0 && parsed <= 50 ? parsed : 2;
+    const label = formatTrophyLabel(count);
+
+    container.replaceChildren();
+    container.setAttribute('aria-label', label);
+    container.setAttribute('title', label);
+    container.dataset.trophyCount = String(count);
+    container.classList.toggle('is-empty', count === 0);
+
+    if (count === 0) return;
+
+    if (count <= MAX_VISIBLE_INDIVIDUAL_STARS) {
+        for (let i = 0; i < count; i += 1) {
+            const star = document.createElement('span');
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = '★';
+            container.appendChild(star);
+        }
+        return;
+    }
+
+    const star = document.createElement('span');
+    star.setAttribute('aria-hidden', 'true');
+    star.textContent = '★';
+    const badge = document.createElement('span');
+    badge.className = 'trophy-star-count';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = `×${count}`;
+    container.append(star, badge);
+}
+
+function ensureLogoStarContainers() {
+    document.querySelectorAll('.navbar .logo a').forEach(link => {
+        if (!link.querySelector('[data-trophy-stars]')) {
+            const stars = document.createElement('div');
+            stars.className = 'club-trophy-stars club-trophy-stars--nav';
+            stars.setAttribute('data-trophy-stars', '');
+            stars.setAttribute('role', 'img');
+            link.prepend(stars);
+            link.classList.add('has-dynamic-stars');
+        }
+    });
+
+    document.querySelectorAll('.footer-logo').forEach(footerLogo => {
+        if (!footerLogo.querySelector('[data-trophy-stars]')) {
+            const stars = document.createElement('div');
+            stars.className = 'club-trophy-stars club-trophy-stars--footer';
+            stars.setAttribute('data-trophy-stars', '');
+            stars.setAttribute('role', 'img');
+            footerLogo.prepend(stars);
+            footerLogo.classList.add('has-dynamic-stars');
+        }
+    });
+}
+
+function applyClubTrophyStars(count) {
+    ensureLogoStarContainers();
+    document.querySelectorAll('[data-trophy-stars]').forEach(container => {
+        renderTrophyStarsInto(container, count);
+    });
+}
+
+async function loadClubTrophyStars() {
+    applyClubTrophyStars(2);
+    try {
+        const response = await fetch(`${API_URL}/settings`);
+        if (!response.ok) return;
+        const data = await response.json();
+        if (Number.isSafeInteger(data.trophy_stars)) {
+            applyClubTrophyStars(data.trophy_stars);
+        }
+    } catch (error) {
+        // Fallback silencieux sur 2 étoiles si le serveur n'est pas joignable.
+    }
+}
+
+window.renderTrophyStarsInto = renderTrophyStarsInto;
+window.applyClubTrophyStars = applyClubTrophyStars;
+
 // Gestion globale de la navbar de session au chargement
 document.addEventListener('DOMContentLoaded', () => {
+    loadClubTrophyStars();
+
     // 1. Détection de session
     const authLinksContainer = document.querySelector('.auth-links');
     if (authLinksContainer) {
@@ -484,17 +577,156 @@ if (contactForm) {
     });
 }
 
+// Utilitaires pour les pages d'authentification (connexion / inscription)
+function setAuthFeedback(message, type = 'error') {
+    const box = document.getElementById('authFeedback');
+    if (!box) return;
+    if (!message) {
+        box.hidden = true;
+        box.textContent = '';
+        box.className = 'auth-feedback';
+        return;
+    }
+    box.hidden = false;
+    box.className = `auth-feedback is-${type}`;
+    box.textContent = message;
+}
+
+function evaluatePasswordRules(password) {
+    return {
+        length: password.length >= 12 && password.length <= 128,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        digit: /\d/.test(password),
+        symbol: /[^A-Za-z0-9\s]/.test(password)
+    };
+}
+
+document.querySelectorAll('.password-toggle').forEach(button => {
+    button.addEventListener('click', () => {
+        const targetId = button.getAttribute('data-target');
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        const icon = button.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-eye', !show);
+            icon.classList.toggle('fa-eye-slash', show);
+        }
+    });
+});
+
 // Gestion du formulaire d'inscription
-const signupForm = document.querySelector('.auth-page img[src*="logo.png"]')?.closest('.auth-container')?.querySelector('form.auth-form');
+const signupForm = document.getElementById('signupForm')
+    || document.querySelector('.auth-page img[src*="logo.png"]')?.closest('.auth-container')?.querySelector('form.auth-form');
 if (signupForm && window.location.pathname.includes('inscription.html')) {
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const rulesList = document.getElementById('passwordRules');
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const strengthLabel = document.getElementById('passwordStrengthLabel');
+    const matchStatus = document.getElementById('passwordMatchStatus');
+    const submitBtn = document.getElementById('signupSubmitBtn');
+
+    function updatePasswordUI() {
+        if (!passwordInput) return;
+        const value = passwordInput.value;
+        const rules = evaluatePasswordRules(value);
+        let metCount = 0;
+
+        Object.entries(rules).forEach(([key, ok]) => {
+            if (ok) metCount += 1;
+            const item = rulesList?.querySelector(`[data-rule="${key}"]`);
+            if (!item) return;
+            item.classList.toggle('is-valid', ok);
+            const icon = item.querySelector('i');
+            if (icon) {
+                icon.className = ok ? 'fas fa-check-circle' : 'fas fa-circle';
+            }
+        });
+
+        if (strengthBar && strengthLabel) {
+            const pct = value.length === 0 ? 0 : Math.round((metCount / 5) * 100);
+            strengthBar.style.width = `${pct}%`;
+            strengthBar.className = 'password-strength-bar';
+            if (value.length === 0) {
+                strengthLabel.textContent = 'Saisissez au moins 12 caractères';
+            } else if (metCount <= 2) {
+                strengthBar.classList.add('is-weak');
+                strengthLabel.textContent = 'Mot de passe faible';
+            } else if (metCount <= 4) {
+                strengthBar.classList.add('is-medium');
+                strengthLabel.textContent = 'Presque prêt : complétez les critères restants';
+            } else {
+                strengthBar.classList.add('is-strong');
+                strengthLabel.textContent = 'Mot de passe sécurisé';
+            }
+        }
+
+        updateConfirmMatchUI();
+    }
+
+    function updateConfirmMatchUI() {
+        if (!confirmInput || !matchStatus || !passwordInput) return;
+        const confirmVal = confirmInput.value;
+        if (!confirmVal) {
+            matchStatus.textContent = '';
+            matchStatus.className = 'password-match-status';
+            return;
+        }
+        if (confirmVal === passwordInput.value) {
+            matchStatus.textContent = '✓ Les mots de passe correspondent.';
+            matchStatus.className = 'password-match-status is-valid';
+        } else {
+            matchStatus.textContent = 'Les mots de passe ne correspondent pas.';
+            matchStatus.className = 'password-match-status is-error';
+        }
+    }
+
+    if (passwordInput) passwordInput.addEventListener('input', updatePasswordUI);
+    if (confirmInput) confirmInput.addEventListener('input', updateConfirmMatchUI);
+
     signupForm.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
-        const firstname = document.getElementById('firstname').value;
-        const lastname = document.getElementById('lastname').value;
-        const fullname = `${firstname} ${lastname}`;
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
+        setAuthFeedback('');
+
+        const firstname = document.getElementById('firstname').value.trim();
+        const lastname = document.getElementById('lastname').value.trim();
+        const fullname = `${firstname} ${lastname}`.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = passwordInput.value;
+        const confirmPassword = confirmInput ? confirmInput.value : password;
+
+        if (!firstname || !lastname || fullname.length < 2) {
+            setAuthFeedback('Veuillez renseigner votre prénom et votre nom.');
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            setAuthFeedback('Veuillez saisir une adresse email valide.');
+            return;
+        }
+        const rules = evaluatePasswordRules(password);
+        if (!Object.values(rules).every(Boolean)) {
+            updatePasswordUI();
+            setAuthFeedback('Votre mot de passe ne respecte pas encore tous les critères de sécurité.');
+            passwordInput.focus();
+            return;
+        }
+        if (password !== confirmPassword) {
+            updateConfirmMatchUI();
+            setAuthFeedback('Les deux mots de passe ne correspondent pas.');
+            confirmInput?.focus();
+            return;
+        }
+
+        const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Création en cours…';
+        }
 
         try {
             const response = await fetch(`${API_URL}/register`, {
@@ -506,27 +738,71 @@ if (signupForm && window.location.pathname.includes('inscription.html')) {
             const data = await response.json();
 
             if (response.ok) {
+                setAuthFeedback('Inscription réussie ! Redirection vers la page de connexion…', 'success');
                 showAlert('Inscription réussie ! Vous allez être redirigé vers la connexion.', 'success');
                 setTimeout(() => {
                     window.location.href = 'connexion.html';
-                }, 2000);
+                }, 1600);
             } else {
-                showAlert(data.message || 'Erreur lors de l\'inscription.', 'error');
+                setAuthFeedback(data.message || 'Erreur lors de l’inscription.');
+                showAlert(data.message || 'Erreur lors de l’inscription.', 'error');
             }
         } catch (error) {
-            showAlert('Erreur de connexion au serveur. Vérifiez que le backend est démarré.', 'error');
+            const msg = 'Erreur de connexion au serveur. Vérifiez que le backend est démarré.';
+            setAuthFeedback(msg);
+            showAlert(msg, 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
         }
     });
 }
 
 // Gestion du formulaire de connexion
-const loginForm = document.querySelector('.auth-page img[src*="logo.png"]')?.closest('.auth-container')?.querySelector('form.auth-form');
+const loginForm = document.getElementById('loginForm')
+    || document.querySelector('.auth-page img[src*="logo.png"]')?.closest('.auth-container')?.querySelector('form.auth-form');
 if (loginForm && window.location.pathname.includes('connexion.html')) {
+    const adminBanner = document.getElementById('adminRedirectBanner');
+    const adminLoginRequested = new URLSearchParams(window.location.search).get('redirect') === 'admin';
+    if (adminBanner && adminLoginRequested) {
+        adminBanner.hidden = false;
+    }
+
+    const forgotBtn = document.getElementById('forgotPasswordBtn');
+    const forgotHelp = document.getElementById('forgotPasswordHelp');
+    if (forgotBtn && forgotHelp) {
+        forgotBtn.addEventListener('click', () => {
+            const willOpen = forgotHelp.hidden;
+            forgotHelp.hidden = !willOpen;
+            forgotBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+    }
+
+    const submitBtn = document.getElementById('loginSubmitBtn');
+
     loginForm.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
-        const email = document.getElementById('email').value;
+        setAuthFeedback('');
+
+        const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            setAuthFeedback('Veuillez saisir une adresse email valide.');
+            return;
+        }
+        if (!password) {
+            setAuthFeedback('Veuillez saisir votre mot de passe.');
+            return;
+        }
+
+        const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Connexion en cours…';
+        }
 
         try {
             const response = await fetch(`${API_URL}/login`, {
@@ -538,25 +814,34 @@ if (loginForm && window.location.pathname.includes('connexion.html')) {
             const data = await response.json();
 
             if (response.ok) {
-                showAlert('Connexion réussie ! Bienvenue.', 'success');
                 localStorage.setItem('user', JSON.stringify(data.user));
                 sessionStorage.setItem(AUTH_TOKEN_KEY, data.token);
-                const adminLoginRequested = new URLSearchParams(window.location.search).get('redirect') === 'admin';
                 if (adminLoginRequested && data.user.role !== 'admin') {
+                    setAuthFeedback('Ce compte ne possède pas le rôle administrateur. Redirection vers votre espace membre…', 'error');
                     showAlert('Ce compte ne possède pas le rôle administrateur.', 'error');
                     setTimeout(() => {
                         window.location.href = 'dashboard.html';
                     }, 1500);
                     return;
                 }
+                setAuthFeedback('Connexion réussie ! Redirection vers votre espace…', 'success');
+                showAlert('Connexion réussie ! Bienvenue.', 'success');
                 setTimeout(() => {
                     window.location.href = adminLoginRequested ? 'dashboard.html?admin=1' : 'dashboard.html';
-                }, 1000);
+                }, 900);
             } else {
+                setAuthFeedback(data.message || 'Identifiants invalides.');
                 showAlert(data.message || 'Identifiants invalides.', 'error');
             }
         } catch (error) {
-            showAlert('Erreur de connexion au serveur. Vérifiez que le backend est démarré.', 'error');
+            const msg = 'Erreur de connexion au serveur. Vérifiez que le backend est démarré.';
+            setAuthFeedback(msg);
+            showAlert(msg, 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
         }
     });
 }

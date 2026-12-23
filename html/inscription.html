@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription - Académie de Football Elite</title>
+    <title>Inscription - Académie FADY Football</title>
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -14,59 +14,99 @@
 
     <div class="auth-container signup-container">
         <div class="auth-header">
-            <img src="../images/logo.png" alt="Logo" class="auth-logo">
-            <h2>Inscription</h2>
-            <p>Rejoignez l'élite du football !</p>
+            <a href="../index.html" class="auth-logo-wrap" aria-label="Retour à l'accueil - Académie FADY Football">
+                <div class="club-trophy-stars club-trophy-stars--auth" data-trophy-stars role="img" aria-label="2 trophées remportés par l'Académie" title="2 trophées — Académie FADY Football">
+                    <span aria-hidden="true">★</span><span aria-hidden="true">★</span>
+                </div>
+                <img src="../images/logo.png" alt="Logo Académie FADY Football" class="auth-logo">
+            </a>
+            <div class="auth-club-badge">
+                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                Académie FADY Football · Labé, Guinée
+            </div>
+            <h2>Créer un compte joueur</h2>
+            <p>Rejoignez notre académie et suivez votre parcours depuis votre espace membre.</p>
         </div>
-        
-        <form class="auth-form">
+
+        <div class="auth-feedback" id="authFeedback" role="alert" aria-live="polite" hidden></div>
+
+        <form class="auth-form" id="signupForm" novalidate>
             <div class="form-row">
                 <div class="form-group">
-                    <label for="firstname">Prénom</label>
+                    <label for="firstname">Prénom <span class="required">*</span></label>
                     <div class="input-with-icon">
-                        <i class="fas fa-user"></i>
-                        <input type="text" id="firstname" placeholder="Jean" required>
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <input type="text" id="firstname" name="firstname" placeholder="Ex. Mamadou" autocomplete="given-name" maxlength="50" required>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="lastname">Nom</label>
+                    <label for="lastname">Nom <span class="required">*</span></label>
                     <div class="input-with-icon">
-                        <i class="fas fa-user"></i>
-                        <input type="text" id="lastname" placeholder="Dupont" required>
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <input type="text" id="lastname" name="lastname" placeholder="Ex. Diallo" autocomplete="family-name" maxlength="50" required>
                     </div>
                 </div>
             </div>
-            
+
             <div class="form-group">
-                <label for="email">Adresse Email</label>
+                <label for="email">Adresse email <span class="required">*</span></label>
                 <div class="input-with-icon">
-                    <i class="fas fa-envelope"></i>
-                    <input type="email" id="email" placeholder="votre@email.com" required>
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
+                    <input type="email" id="email" name="email" placeholder="mamadou.diallo@exemple.com" autocomplete="email" maxlength="254" required>
                 </div>
             </div>
-            
+
             <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-lock"></i>
-                    <input type="password" id="password" placeholder="••••••••" required>
+                <label for="password">Mot de passe <span class="required">*</span></label>
+                <div class="input-with-icon has-toggle">
+                    <i class="fas fa-lock" aria-hidden="true"></i>
+                    <input type="password" id="password" name="password" placeholder="Créez un mot de passe sécurisé" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="passwordRules">
+                    <button type="button" class="password-toggle" data-target="password" aria-label="Afficher le mot de passe" aria-pressed="false">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
                 </div>
-            </div>
-            
-            <button type="submit" class="auth-submit">S'inscrire</button>
 
-            <div class="auth-separator">
-                <span>OU</span>
+                <div class="password-strength" aria-live="polite">
+                    <div class="password-strength-track">
+                        <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                    </div>
+                    <span class="password-strength-label" id="passwordStrengthLabel">Saisissez au moins 12 caractères</span>
+                </div>
+
+                <ul class="password-rules" id="passwordRules">
+                    <li data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i> 12 caractères minimum</li>
+                    <li data-rule="upper"><i class="fas fa-circle" aria-hidden="true"></i> Une majuscule (A-Z)</li>
+                    <li data-rule="lower"><i class="fas fa-circle" aria-hidden="true"></i> Une minuscule (a-z)</li>
+                    <li data-rule="digit"><i class="fas fa-circle" aria-hidden="true"></i> Un chiffre (0-9)</li>
+                    <li data-rule="symbol"><i class="fas fa-circle" aria-hidden="true"></i> Un symbole (!@#$%…)</li>
+                </ul>
             </div>
 
-            <a href="#" class="google-btn">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-                S'inscrire avec Google
-            </a>
+            <div class="form-group">
+                <label for="confirmPassword">Confirmer le mot de passe <span class="required">*</span></label>
+                <div class="input-with-icon has-toggle">
+                    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Répétez votre mot de passe" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="passwordMatchStatus">
+                    <button type="button" class="password-toggle" data-target="confirmPassword" aria-label="Afficher la confirmation du mot de passe" aria-pressed="false">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p class="password-match-status" id="passwordMatchStatus" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="auth-submit" id="signupSubmitBtn">
+                <i class="fas fa-user-plus" aria-hidden="true"></i> Créer mon compte
+            </button>
+
+            <p class="auth-security-note">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                L'inscription publique crée un compte <strong>joueur</strong>. Votre dossier pourra ensuite être complété dans votre espace membre.
+            </p>
         </form>
-        
+
         <div class="auth-footer">
             <p>Vous avez déjà un compte ? <a href="connexion.html">Se connecter</a></p>
+            <p class="auth-footer-secondary">Besoin d'aide ? <a href="contact.html">Contacter l'académie</a></p>
         </div>
     </div>
     <script src="../js/script.js"></script>

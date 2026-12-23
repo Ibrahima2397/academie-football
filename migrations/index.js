@@ -6,7 +6,8 @@ const migrations = [
     require('./005-rename-u17-category'),
     require('./006-rename-seniors-category'),
     require('./007-rename-u15-category'),
-    require('./008-team-coach-photos-and-u10-category')
+    require('./008-team-coach-photos-and-u10-category'),
+    require('./009-club-trophy-stars')
 ];
 
 function run(db, sql, parameters = []) {

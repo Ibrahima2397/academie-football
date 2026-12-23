@@ -471,6 +471,35 @@
                     </div>
                 </div>
 
+                <div class="dashboard-card trophy-admin-card">
+                    <h3><i class="fas fa-star"></i> Étoiles &amp; Trophées du Club</h3>
+                    <p>Les étoiles affichées au-dessus du logo sur <strong>tout le site</strong> (accueil, pages, connexion, inscription et espace membre) représentent le nombre de trophées remportés par l’Académie.</p>
+                    <div class="trophy-admin-layout">
+                        <div class="trophy-admin-preview-box">
+                            <div class="auth-logo-wrap trophy-preview-wrap">
+                                <div class="club-trophy-stars club-trophy-stars--auth" id="adminTrophyStarsPreview" aria-hidden="true">
+                                    <span>★</span><span>★</span>
+                                </div>
+                                <img src="../images/logo.png" alt="Aperçu du logo de l'Académie" class="trophy-preview-logo">
+                            </div>
+                            <span class="trophy-preview-caption" id="adminTrophyStarsCountLabel">2 étoiles affichées (2 trophées)</span>
+                        </div>
+                        <form id="adminTrophyStarsForm" class="trophy-admin-form">
+                            <label for="adminTrophyStarsInput">Nombre d’étoiles (trophées remportés)</label>
+                            <div class="trophy-stepper">
+                                <button type="button" class="trophy-stepper-btn" id="adminTrophyStarsMinus" aria-label="Retirer une étoile">−</button>
+                                <input type="number" id="adminTrophyStarsInput" min="0" max="50" step="1" value="2" required>
+                                <button type="button" class="trophy-stepper-btn" id="adminTrophyStarsPlus" aria-label="Ajouter une étoile">+</button>
+                            </div>
+                            <small>Valeur comprise entre 0 et 50. La mise à jour est immédiate sur toutes les pages du site.</small>
+                            <div class="trophy-admin-actions">
+                                <button type="submit" class="btn-primary" id="adminTrophyStarsSave"><i class="fas fa-save"></i> Enregistrer les étoiles</button>
+                            </div>
+                            <p class="trophy-admin-status" id="adminTrophyStarsStatus" role="status" aria-live="polite"></p>
+                        </form>
+                    </div>
+                </div>
+
                 <div class="dashboard-card training-days-card">
                     <h3><i class="fas fa-calendar-week"></i> Jours d’entraînement</h3>
                     <p>Activez les jours où l’Académie organise des entraînements. Les sept jours restent visibles dans le calendrier public.</p>
@@ -571,6 +600,7 @@
     <script src="../js/script.js"></script>
     <script src="../js/directors-admin.js"></script>
     <script src="../js/teams-admin.js"></script>
+    <script src="../js/settings-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -605,6 +635,7 @@
             configureTabs(user.role);
             window.initDirectorManagement(user.role);
             window.initTeamPhotoManagement(user.role);
+            window.initClubSettingsManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');

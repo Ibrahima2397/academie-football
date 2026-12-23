@@ -155,6 +155,14 @@ const db = new sqlite3.Database(databasePath, (err) => {
                 is_active INTEGER NOT NULL DEFAULT 0 CHECK(is_active IN (0, 1))
             )`);
 
+            db.run(`CREATE TABLE IF NOT EXISTS club_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )`, () => {
+                db.run("INSERT OR IGNORE INTO club_settings (key, value) VALUES ('trophy_stars', '2')");
+            });
+
             // Table des inscriptions
             db.run(`CREATE TABLE IF NOT EXISTS inscriptions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1292,6 +1300,44 @@ app.put('/api/admin/training-days', isAdmin, (req, res) => {
         [day_of_week, is_active ? 1 : 0], (err) => {
             if (err) return res.status(500).json({ message: 'Impossible de modifier ce jour du calendrier.' });
             res.json({ message: `${day_of_week} ${is_active ? 'activé' : 'désactivé'} dans le calendrier.` });
+        });
+});
+
+// Paramètres publics du club (étoiles / trophées)
+function parseTrophyStars(rawValue) {
+    const parsed = Number.parseInt(rawValue, 10);
+    if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 50) return 2;
+    return parsed;
+}
+
+app.get('/api/settings', (req, res) => {
+    db.get("SELECT value FROM club_settings WHERE key = 'trophy_stars'", [], (err, row) => {
+        if (err) return res.status(500).json({ message: 'Impossible de charger les paramètres du club.' });
+        res.json({ trophy_stars: row ? parseTrophyStars(row.value) : 2 });
+    });
+});
+
+app.put('/api/admin/settings', isAdmin, (req, res) => {
+    const rawStars = req.body?.trophy_stars;
+    const trophyStars = typeof rawStars === 'number' ? rawStars : Number(rawStars);
+    if (rawStars === '' || rawStars === null || rawStars === undefined
+        || !Number.isSafeInteger(trophyStars) || trophyStars < 0 || trophyStars > 50) {
+        return res.status(400).json({
+            message: 'Le nombre d’étoiles (trophées) doit être un entier compris entre 0 et 50.'
+        });
+    }
+
+    db.run(`INSERT INTO club_settings (key, value, updated_at)
+            VALUES ('trophy_stars', ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+        [String(trophyStars)], (err) => {
+            if (err) return res.status(500).json({ message: 'Impossible d’enregistrer le nombre d’étoiles.' });
+            const label = trophyStars > 1 ? 'étoiles' : 'étoile';
+            const trophyLabel = trophyStars > 1 ? 'trophées' : 'trophée';
+            res.json({
+                message: `Paramètre mis à jour : ${trophyStars} ${label} (${trophyStars} ${trophyLabel}).`,
+                trophy_stars: trophyStars
+            });
         });
 });
 

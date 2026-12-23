@@ -484,3 +484,69 @@ test('permet uniquement à l’administrateur de gérer les profils des dirigean
         .field('bio', '');
     assert.equal(missing.status, 404);
 });
+
+test('permet au public de lire les étoiles de trophées et à l’administrateur de les modifier', async () => {
+    const initial = await request.get('/api/settings');
+    assert.equal(initial.status, 200);
+    assert.equal(initial.body.trophy_stars, 2);
+
+    const anonymousUpdate = await request
+        .put('/api/admin/settings')
+        .send({ trophy_stars: 4 });
+    assert.equal(anonymousUpdate.status, 401);
+
+    const sessionForEmail = (email) => new Promise((resolve, reject) => {
+        db.get(
+            `SELECT s.token FROM auth_sessions s
+             JOIN users u ON u.id = s.user_id
+             WHERE u.email = ? ORDER BY s.expires_at DESC LIMIT 1`,
+            [email],
+            (error, row) => error ? reject(error) : resolve(row?.token)
+        );
+    });
+
+    const playerToken = await sessionForEmail('joueur.test@example.com');
+    assert.ok(playerToken);
+    const forbiddenUpdate = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${playerToken}`)
+        .send({ trophy_stars: 4 });
+    assert.equal(forbiddenUpdate.status, 403);
+
+    const adminToken = await sessionForEmail('admin@academiefady.com');
+    assert.ok(adminToken);
+    const invalidNegative = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ trophy_stars: -1 });
+    assert.equal(invalidNegative.status, 400);
+
+    const invalidTooHigh = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ trophy_stars: 51 });
+    assert.equal(invalidTooHigh.status, 400);
+
+    const invalidFloat = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ trophy_stars: 2.5 });
+    assert.equal(invalidFloat.status, 400);
+
+    const updated = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ trophy_stars: 5 });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.trophy_stars, 5);
+
+    const verified = await request.get('/api/settings');
+    assert.equal(verified.status, 200);
+    assert.equal(verified.body.trophy_stars, 5);
+
+    const reset = await request
+        .put('/api/admin/settings')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ trophy_stars: 2 });
+    assert.equal(reset.status, 200);
+});

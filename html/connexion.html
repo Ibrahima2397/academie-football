@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion - Académie de Football Elite</title>
+    <title>Connexion - Académie FADY Football</title>
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -14,45 +14,69 @@
 
     <div class="auth-container">
         <div class="auth-header">
-            <img src="../images/logo.png" alt="Logo" class="auth-logo">
-            <h2>Connexion</h2>
-            <p>Heureux de vous revoir !</p>
-        </div>
-        
-        <form class="auth-form">
-            <div class="form-group">
-                <label for="email">Adresse Email</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-envelope"></i>
-                    <input type="email" id="email" placeholder="votre@email.com" required>
+            <a href="../index.html" class="auth-logo-wrap" aria-label="Retour à l'accueil - Académie FADY Football">
+                <div class="club-trophy-stars club-trophy-stars--auth" data-trophy-stars role="img" aria-label="2 trophées remportés par l'Académie" title="2 trophées — Académie FADY Football">
+                    <span aria-hidden="true">★</span><span aria-hidden="true">★</span>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <div class="input-with-icon">
-                    <i class="fas fa-lock"></i>
-                    <input type="password" id="password" placeholder="••••••••" required>
-                </div>
-                <div style="text-align: right; margin-top: 0.5rem;">
-                    <a href="#" class="forgot-link">Mot de passe oublié ?</a>
-                </div>
-            </div>
-            
-            <button type="submit" class="auth-submit">Se connecter</button>
-
-            <div class="auth-separator">
-                <span>OU</span>
-            </div>
-
-            <a href="#" class="google-btn">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-                Se connecter avec Google
+                <img src="../images/logo.png" alt="Logo Académie FADY Football" class="auth-logo">
             </a>
+            <div class="auth-club-badge">
+                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                Académie FADY Football · Labé, Guinée
+            </div>
+            <h2>Connexion</h2>
+            <p>Accédez à votre espace joueur, entraîneur ou administrateur.</p>
+        </div>
+
+        <div class="auth-context-banner" id="adminRedirectBanner" hidden>
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <span>Cette page ouvre l'accès réservé à l'<strong>administrateur</strong> de l'Académie.</span>
+        </div>
+
+        <div class="auth-feedback" id="authFeedback" role="alert" aria-live="polite" hidden></div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="email">Adresse email</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
+                    <input type="email" id="email" name="email" placeholder="votre.email@exemple.com" autocomplete="email" maxlength="254" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="password">Mot de passe</label>
+                    <button type="button" class="forgot-link forgot-link-btn" id="forgotPasswordBtn" aria-expanded="false" aria-controls="forgotPasswordHelp">
+                        Mot de passe oublié ?
+                    </button>
+                </div>
+                <div class="input-with-icon has-toggle">
+                    <i class="fas fa-lock" aria-hidden="true"></i>
+                    <input type="password" id="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle" data-target="password" aria-label="Afficher le mot de passe" aria-pressed="false">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="forgot-help-box" id="forgotPasswordHelp" hidden>
+                    <p><i class="fas fa-headset" aria-hidden="true"></i> La réinitialisation automatique n'est pas encore activée. Pour récupérer votre accès, contactez l'administration de l'Académie FADY Football à Labé.</p>
+                    <a href="contact.html" class="forgot-help-link">Contacter l'administration <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-submit" id="loginSubmitBtn">
+                <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Se connecter
+            </button>
+
+            <div class="auth-features-row" aria-label="Avantages de votre espace membre">
+                <span><i class="fas fa-shield-alt" aria-hidden="true"></i> Session sécurisée (12h)</span>
+                <span><i class="fas fa-calendar-check" aria-hidden="true"></i> Planning &amp; suivi</span>
+            </div>
         </form>
-        
+
         <div class="auth-footer">
-            <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+            <p>Pas encore de compte ? <a href="inscription.html">Créer un compte joueur</a></p>
+            <p class="auth-footer-secondary"><a href="contact.html">Contacter l'académie</a></p>
         </div>
     </div>
     <script src="../js/script.js"></script>
