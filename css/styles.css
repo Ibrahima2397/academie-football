@@ -5435,6 +5435,8 @@ body {
 /* ===== Pages Connexion & Inscription améliorées ===== */
 .auth-page {
     padding: 4rem 1.25rem 2.5rem;
+    overflow-x: clip;
+    overflow-y: visible;
 }
 
 .auth-container {
@@ -5467,6 +5469,12 @@ body {
 .auth-header p {
     font-size: 0.94rem;
     line-height: 1.5;
+}
+
+.auth-context-banner[hidden],
+.auth-feedback[hidden],
+.forgot-help-box[hidden] {
+    display: none !important;
 }
 
 .auth-context-banner {
