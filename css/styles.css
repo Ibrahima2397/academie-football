@@ -4521,6 +4521,36 @@ body {
         padding: 0.75rem 1.5rem !important;
         color: var(--white) !important;
         white-space: normal;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .navbar .dropdown-menu a i {
+        color: var(--accent-color) !important;
+    }
+
+    .navbar .dropdown-menu .dropdown-item-text strong {
+        color: var(--white) !important;
+    }
+
+    .navbar .dropdown-menu .dropdown-item-text span {
+        color: rgba(255, 255, 255, 0.82) !important;
+    }
+
+    .navbar .dropdown-menu a:hover,
+    .navbar .dropdown-menu a:focus-visible {
+        background: rgba(255, 255, 255, 0.12) !important;
+        color: var(--white) !important;
+        padding-left: 1.75rem !important;
+    }
+
+    .navbar .dropdown-menu a:hover .dropdown-item-text strong,
+    .navbar .dropdown-menu a:focus-visible .dropdown-item-text strong {
+        color: var(--accent-color) !important;
+    }
+
+    .navbar .dropdown-menu a:hover .dropdown-item-text span,
+    .navbar .dropdown-menu a:focus-visible .dropdown-item-text span {
+        color: rgba(255, 255, 255, 0.92) !important;
     }
 }
 

@@ -169,31 +169,43 @@ function switchLanguage(lang, notify = true) {
 }
 
 // Fonction pour afficher les alertes
-function showAlert(message, type) {
+function showAlert(message, type = 'info') {
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert alert-${type}`;
+    alertDiv.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    alertDiv.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
     alertDiv.textContent = message;
-    
+
+    const palette = type === 'success'
+        ? 'background-color: #10b981; color: #ffffff;'
+        : type === 'info'
+            ? 'background-color: #1e3a8a; color: #ffffff;'
+            : 'background-color: #dc2626; color: #ffffff;';
+
     alertDiv.style.cssText = `
         position: fixed;
         top: 20px;
         right: 20px;
-        padding: 15px 20px;
-        border-radius: 5px;
-        font-weight: bold;
+        max-width: calc(100vw - 40px);
+        padding: 14px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
         z-index: 10000;
         animation: slideIn 0.3s ease-out;
-        ${type === 'success' ? 'background-color: #10b981; color: white;' : 'background-color: #ef4444; color: white;'}
+        ${palette}
     `;
-    
+
     document.body.appendChild(alertDiv);
-    
+
     setTimeout(() => {
         alertDiv.style.animation = 'slideOut 0.3s ease-out';
         setTimeout(() => {
             alertDiv.remove();
         }, 300);
-    }, 3000);
+    }, 3500);
 }
 
 // Ajouter les animations CSS pour les alertes
@@ -958,6 +970,195 @@ document.querySelectorAll('.programme-card, .equipe-card, .schedule-item').forEa
     observer.observe(element);
 });
 
+function isSafeImageUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('/')) return true;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
+
+function getActiveShopCategory() {
+    const activeTab = document.querySelector('#category-tabs .category-btn.active');
+    return activeTab?.dataset.category || 'all';
+}
+
+function applyShopFilters() {
+    const grid = document.getElementById('product-list');
+    if (!grid) return;
+
+    const category = getActiveShopCategory();
+    const query = (document.getElementById('shopSearchInput')?.value || '').toLowerCase().trim();
+    const sortVal = document.getElementById('shopSortSelect')?.value || 'default';
+    const cards = Array.from(grid.querySelectorAll('.product-card'));
+
+    if (sortVal === 'price-asc' || sortVal === 'price-desc') {
+        cards.sort((a, b) => {
+            const priceA = Number(a.dataset.priceGnf) || 0;
+            const priceB = Number(b.dataset.priceGnf) || 0;
+            return sortVal === 'price-asc' ? priceA - priceB : priceB - priceA;
+        });
+    } else {
+        cards.sort((a, b) => (Number(a.dataset.sortOrder) || 0) - (Number(b.dataset.sortOrder) || 0));
+    }
+
+    let visibleCount = 0;
+    cards.forEach(card => {
+        const matchesCat = category === 'all' || card.dataset.category === category;
+        const searchable = card.dataset.searchText || '';
+        const matchesQuery = !query || searchable.includes(query);
+        const visible = matchesCat && matchesQuery;
+        card.style.display = visible ? 'flex' : 'none';
+        if (visible) visibleCount += 1;
+        grid.appendChild(card);
+    });
+
+    let emptyState = grid.querySelector('.shop-empty-state');
+    if (visibleCount === 0 && cards.length > 0) {
+        if (!emptyState) {
+            emptyState = document.createElement('p');
+            emptyState.className = 'shop-catalog-status shop-empty-state';
+            emptyState.textContent = 'Aucun article ne correspond à votre recherche.';
+            grid.appendChild(emptyState);
+        }
+    } else if (emptyState) {
+        emptyState.remove();
+    }
+}
+
+function createShopProductCard(product, index) {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    card.dataset.category = product.category || '';
+    card.dataset.priceGnf = String(Number.isInteger(product.price_gnf) ? product.price_gnf : 0);
+    card.dataset.sortOrder = String(Number.isInteger(product.sort_order) ? product.sort_order : index);
+    card.dataset.searchText = `${product.name || ''} ${product.description || ''} ${product.brand || ''}`.toLowerCase();
+
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'product-image';
+
+    if (product.badge) {
+        const badge = document.createElement('span');
+        const styleClass = product.badge_style ? ` ${product.badge_style}` : '';
+        badge.className = `product-badge${styleClass}`;
+        badge.textContent = product.badge;
+        imageWrap.appendChild(badge);
+    }
+
+    const wishBtn = document.createElement('button');
+    wishBtn.type = 'button';
+    wishBtn.className = 'wishlist-btn';
+    wishBtn.setAttribute('aria-label', `Ajouter ${product.name || 'cet article'} aux favoris`);
+    const wishIcon = document.createElement('i');
+    wishIcon.className = 'far fa-heart';
+    wishIcon.setAttribute('aria-hidden', 'true');
+    wishBtn.appendChild(wishIcon);
+    wishBtn.addEventListener('click', () => toggleWishlist(wishBtn));
+    imageWrap.appendChild(wishBtn);
+
+    if (isSafeImageUrl(product.image_url)) {
+        const img = document.createElement('img');
+        img.src = product.image_url.trim();
+        img.alt = product.name || 'Article de l’académie';
+        img.loading = 'lazy';
+        imageWrap.appendChild(img);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'product-info';
+
+    if (product.brand) {
+        const brand = document.createElement('span');
+        brand.className = 'brand-tag';
+        brand.textContent = product.brand;
+        info.appendChild(brand);
+    }
+
+    const title = document.createElement('h4');
+    title.textContent = product.name || 'Article';
+    info.appendChild(title);
+
+    if (product.description) {
+        const desc = document.createElement('p');
+        desc.textContent = product.description;
+        info.appendChild(desc);
+    }
+
+    const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+    if (sizes.length > 0) {
+        const sizesWrap = document.createElement('div');
+        sizesWrap.className = 'product-sizes';
+        sizes.slice(0, 8).forEach(size => {
+            const chip = document.createElement('span');
+            chip.textContent = String(size);
+            sizesWrap.appendChild(chip);
+        });
+        info.appendChild(sizesWrap);
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'product-footer';
+
+    const price = document.createElement('div');
+    price.className = 'product-price';
+    price.textContent = formatGnf(product.price_gnf);
+
+    const requestBtn = document.createElement('button');
+    requestBtn.type = 'button';
+    requestBtn.className = 'btn-buy';
+    const mailIcon = document.createElement('i');
+    mailIcon.className = 'fas fa-envelope';
+    mailIcon.setAttribute('aria-hidden', 'true');
+    requestBtn.append(mailIcon, ' Demander');
+    requestBtn.addEventListener('click', () => openBuyModal(product.id));
+
+    footer.append(price, requestBtn);
+    info.appendChild(footer);
+    card.append(imageWrap, info);
+    return card;
+}
+
+async function loadShopCatalog() {
+    const grid = document.getElementById('product-list');
+    if (!grid) return;
+
+    window.shopProducts = new Map();
+    initCategoryFilter();
+
+    try {
+        const response = await fetch(`${API_URL}/products`);
+        const products = await response.json();
+        if (!response.ok || !Array.isArray(products)) {
+            throw new Error(products?.message || 'Catalogue indisponible pour le moment.');
+        }
+
+        grid.replaceChildren();
+        if (products.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'shop-catalog-status';
+            empty.textContent = 'Aucun article n’est disponible dans le catalogue pour le moment.';
+            grid.appendChild(empty);
+            return;
+        }
+
+        products.forEach((product, index) => {
+            window.shopProducts.set(Number(product.id), product);
+            grid.appendChild(createShopProductCard(product, index));
+        });
+        applyShopFilters();
+    } catch (error) {
+        console.error('Impossible de charger le catalogue:', error);
+        const failure = document.createElement('p');
+        failure.className = 'shop-catalog-status';
+        failure.textContent = error.message || 'Impossible de charger le catalogue. Vérifiez que le serveur est démarré.';
+        grid.replaceChildren(failure);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('product-list')) {
         loadShopCatalog();
@@ -1341,7 +1542,7 @@ function createGalleryMediaCard(media, isAdmin) {
                 card.remove();
             } catch (error) {
                 deleteButton.disabled = false;
-                window.alert(error.message);
+                showAlert(error.message || 'Impossible de supprimer ce média.', 'error');
                 console.error('Échec de la suppression du média:', error);
             }
         });
@@ -1476,43 +1677,13 @@ document.addEventListener('DOMContentLoaded', () => {
 function initShopControls() {
     const searchInput = document.getElementById('shopSearchInput');
     const sortSelect = document.getElementById('shopSortSelect');
-    const cards = Array.from(document.querySelectorAll('.product-card'));
 
     if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            cards.forEach(card => {
-                const title = (card.querySelector('h4')?.textContent || '').toLowerCase();
-                const desc = (card.querySelector('p')?.textContent || '').toLowerCase();
-                const brand = (card.querySelector('.brand-tag')?.textContent || '').toLowerCase();
-                
-                if (title.includes(query) || desc.includes(query) || brand.includes(query)) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        });
+        searchInput.addEventListener('input', applyShopFilters);
     }
 
     if (sortSelect) {
-        sortSelect.addEventListener('change', (e) => {
-            const val = e.target.value;
-            const grid = document.getElementById('product-list');
-            if (!grid) return;
-
-            const visibleCards = Array.from(grid.querySelectorAll('.product-card'));
-            visibleCards.sort((a, b) => {
-                const priceA = parseFloat(a.querySelector('.product-price')?.textContent.replace(/[^0-9,.]/g, '').replace(',', '.')) || 0;
-                const priceB = parseFloat(b.querySelector('.product-price')?.textContent.replace(/[^0-9,.]/g, '').replace(',', '.')) || 0;
-                
-                if (val === 'price-asc') return priceA - priceB;
-                if (val === 'price-desc') return priceB - priceA;
-                return 0; // default order
-            });
-
-            visibleCards.forEach(card => grid.appendChild(card));
-        });
+        sortSelect.addEventListener('change', applyShopFilters);
     }
 }
 
