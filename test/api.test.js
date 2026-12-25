@@ -54,6 +54,9 @@ test('démarre avec les données publiques essentielles', async () => {
     const root = await request.get('/');
     assert.equal(root.status, 200);
     assert.ok(root.headers['x-content-type-options']);
+    assert.ok(root.headers['content-security-policy']);
+    assert.match(root.headers['content-security-policy'], /default-src 'self'/);
+    assert.match(root.headers['content-security-policy'], /object-src 'none'/);
     assert.equal(root.headers['x-powered-by'], undefined);
 
     const deniedOrigin = await request

@@ -144,22 +144,27 @@ const translations = {
 };
 
 function switchLanguage(lang, notify = true) {
-    localStorage.setItem('lang', lang);
+    const safeLang = lang === 'en' ? 'en' : 'fr';
+    localStorage.setItem('lang', safeLang);
     const langBtn = document.getElementById('langBtn');
     const langDropdown = document.getElementById('langDropdown');
     if (langBtn) {
-        langBtn.innerHTML = `<i class="fas fa-globe"></i> ${lang.toUpperCase()} <i class="fas fa-chevron-down"></i>`;
+        const globeIcon = document.createElement('i');
+        globeIcon.className = 'fas fa-globe';
+        const chevronIcon = document.createElement('i');
+        chevronIcon.className = 'fas fa-chevron-down';
+        langBtn.replaceChildren(globeIcon, ` ${safeLang.toUpperCase()} `, chevronIcon);
     }
     if (langDropdown) langDropdown.classList.remove('active');
 
-    const dict = translations[lang] || translations.fr;
+    const dict = translations[safeLang] || translations.fr;
 
     document.querySelectorAll('.search-container input').forEach(input => {
         input.placeholder = dict.searchPlaceholder;
     });
 
     if (notify) {
-        showAlert(lang === 'fr' ? 'Langue changée en Français 🇫🇷' : 'Language switched to English 🇬🇧', 'success');
+        showAlert(safeLang === 'fr' ? 'Langue changée en Français 🇫🇷' : 'Language switched to English 🇬🇧', 'success');
     }
 }
 
@@ -300,38 +305,116 @@ window.applyClubTrophyStars = applyClubTrophyStars;
 document.addEventListener('DOMContentLoaded', () => {
     loadClubTrophyStars();
 
-    // 1. Détection de session
+    // 1. Détection et vérification de session (cohérence sessionStorage / localStorage + protection XSS)
     const authLinksContainer = document.querySelector('.auth-links');
     if (authLinksContainer) {
-        const user = JSON.parse(localStorage.getItem('user'));
-        if (user) {
-            const isSubfolder = window.location.pathname.includes('/html/');
-            const dashboardPath = isSubfolder ? 'dashboard.html' : 'html/dashboard.html';
-            const firstName = user.fullname.split(' ')[0];
-            authLinksContainer.innerHTML = `
-                <span class="user-greeting" style="margin-right: 1rem; font-weight: 600; color: #1e3a8a;">Salut, <strong>${firstName}</strong></span>
-                <a href="${dashboardPath}" class="auth-btn signup" style="margin-right: 0.5rem;"><i class="fas fa-desktop"></i> Mon Espace</a>
-                <button id="logoutBtn" class="auth-btn login" style="cursor: pointer; border: 2px solid #dc2626; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px;"><i class="fas fa-sign-out-alt"></i></button>
-            `;
-            
-            const logoutBtn = document.getElementById('logoutBtn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', function() {
-                    const authToken = sessionStorage.getItem(AUTH_TOKEN_KEY);
-                    if (authToken) {
-                        fetch(`${API_URL}/logout`, {
-                            method: 'POST',
-                            headers: authHeaders()
-                        }).catch((error) => console.error('Échec de la fermeture de session:', error));
-                    }
-                    sessionStorage.removeItem(AUTH_TOKEN_KEY);
-                    localStorage.removeItem('user');
-                    showAlert('Déconnexion réussie ! Redirection...', 'success');
-                    setTimeout(() => {
-                        window.location.href = isSubfolder ? '../index.html' : 'index.html';
-                    }, 1500);
-                });
+        const authToken = sessionStorage.getItem(AUTH_TOKEN_KEY);
+        const isSubfolder = window.location.pathname.includes('/html/');
+        const dashboardPath = isSubfolder ? 'dashboard.html' : 'html/dashboard.html';
+        const loginPath = isSubfolder ? 'connexion.html' : 'html/connexion.html';
+        const signupPath = isSubfolder ? 'inscription.html' : 'html/inscription.html';
+        const homePath = isSubfolder ? '../index.html' : 'index.html';
+
+        function renderGuestAuthLinks() {
+            const loginLink = document.createElement('a');
+            loginLink.href = loginPath;
+            loginLink.className = 'auth-btn login';
+            const loginIcon = document.createElement('i');
+            loginIcon.className = 'fas fa-user';
+            loginLink.append(loginIcon, ' Connexion');
+
+            const signupLink = document.createElement('a');
+            signupLink.href = signupPath;
+            signupLink.className = 'auth-btn signup';
+            const signupIcon = document.createElement('i');
+            signupIcon.className = 'fas fa-user-plus';
+            signupLink.append(signupIcon, ' Inscription');
+
+            authLinksContainer.replaceChildren(loginLink, signupLink);
+        }
+
+        function renderAuthenticatedAuthLinks(user) {
+            const rawFullname = typeof user?.fullname === 'string' ? user.fullname.trim() : '';
+            const firstName = rawFullname ? rawFullname.split(/\s+/)[0] : 'Membre';
+
+            const greeting = document.createElement('span');
+            greeting.className = 'user-greeting';
+            greeting.style.marginRight = '0.75rem';
+            greeting.style.fontWeight = '600';
+            greeting.style.color = '#ffffff';
+            const nameStrong = document.createElement('strong');
+            nameStrong.textContent = firstName;
+            greeting.append('Salut, ', nameStrong);
+
+            const spaceLink = document.createElement('a');
+            spaceLink.href = dashboardPath;
+            spaceLink.className = 'auth-btn signup';
+            spaceLink.style.marginRight = '0.5rem';
+            const spaceIcon = document.createElement('i');
+            spaceIcon.className = 'fas fa-desktop';
+            spaceLink.append(spaceIcon, ' Mon Espace');
+
+            const logoutBtn = document.createElement('button');
+            logoutBtn.id = 'logoutBtn';
+            logoutBtn.type = 'button';
+            logoutBtn.className = 'auth-btn login';
+            logoutBtn.setAttribute('aria-label', 'Se déconnecter');
+            logoutBtn.title = 'Se déconnecter';
+            logoutBtn.style.cssText = 'cursor: pointer; border: 2px solid #fca5a5; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: rgba(220, 38, 38, 0.2);';
+            const logoutIcon = document.createElement('i');
+            logoutIcon.className = 'fas fa-sign-out-alt';
+            logoutBtn.appendChild(logoutIcon);
+
+            logoutBtn.addEventListener('click', function() {
+                const activeToken = sessionStorage.getItem(AUTH_TOKEN_KEY);
+                if (activeToken) {
+                    fetch(`${API_URL}/logout`, {
+                        method: 'POST',
+                        headers: authHeaders()
+                    }).catch((error) => console.error('Échec de la fermeture de session:', error));
+                }
+                sessionStorage.removeItem(AUTH_TOKEN_KEY);
+                localStorage.removeItem('user');
+                showAlert('Déconnexion réussie ! Redirection...', 'success');
+                setTimeout(() => {
+                    window.location.href = homePath;
+                }, 1500);
+            });
+
+            authLinksContainer.replaceChildren(greeting, spaceLink, logoutBtn);
+        }
+
+        if (!authToken) {
+            // Sans jeton actif dans cet onglet, ne jamais afficher un état connecté périmé
+            localStorage.removeItem('user');
+        } else {
+            let cachedUser = null;
+            try {
+                cachedUser = JSON.parse(localStorage.getItem('user') || 'null');
+            } catch (error) {
+                localStorage.removeItem('user');
             }
+
+            if (cachedUser && typeof cachedUser === 'object') {
+                renderAuthenticatedAuthLinks(cachedUser);
+            }
+
+            fetch(`${API_URL}/session`, { headers: authHeaders() })
+                .then(async (response) => {
+                    if (response.status === 401 || response.status === 403) {
+                        sessionStorage.removeItem(AUTH_TOKEN_KEY);
+                        localStorage.removeItem('user');
+                        renderGuestAuthLinks();
+                        return;
+                    }
+                    if (!response.ok) return;
+                    const verifiedUser = await response.json();
+                    localStorage.setItem('user', JSON.stringify(verifiedUser));
+                    renderAuthenticatedAuthLinks(verifiedUser);
+                })
+                .catch(() => {
+                    // Conserve l'affichage courant en cas d'indisponibilité réseau temporaire
+                });
         }
     }
 
@@ -518,24 +601,33 @@ async function loadCategories() {
                 const avatarName = cat.id === 1 ? 'U10-U12' : (cat.id === 2 ? 'U13-U15' : 'Vétérans');
                 const bg = cat.id === 1 ? 'f59e0b' : (cat.id === 2 ? '1e3a8a' : 'dc2626');
                 const color = cat.id === 2 ? 'f59e0b' : 'ffffff';
-                
-                let details = '';
-                if (cat.id === 1) {
-                    details = '<li>2 entraînements par semaine</li><li>Jeux amicaux réguliers</li><li>Formation ludique</li>';
-                } else if (cat.id === 2) {
-                    details = '<li>3 entraînements par semaine</li><li>Compétitions régionales</li><li>Suivi personnalisé</li>';
-                } else {
-                    details = '<li>4 entraînements par semaine</li><li>Matchs officiels</li><li>Préparation physique intensive</li>';
-                }
+                const detailItems = cat.id === 1
+                    ? ['2 entraînements par semaine', 'Jeux amicaux réguliers', 'Formation ludique']
+                    : cat.id === 2
+                        ? ['3 entraînements par semaine', 'Compétitions régionales', 'Suivi personnalisé']
+                        : ['4 entraînements par semaine', 'Matchs officiels', 'Préparation physique intensive'];
 
-                card.innerHTML = `
-                    <div class="programme-logo">
-                        <img src="https://ui-avatars.com/api/?name=${avatarName}&background=${bg}&color=${color}&size=128&bold=true" alt="Logo ${cat.name}">
-                    </div>
-                    <h3>${cat.name}</h3>
-                    <p>${cat.description}</p>
-                    <ul>${details}</ul>
-                `;
+                const logoWrap = document.createElement('div');
+                logoWrap.className = 'programme-logo';
+                const logoImg = document.createElement('img');
+                logoImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(avatarName)}&background=${bg}&color=${color}&size=128&bold=true`;
+                logoImg.alt = `Logo ${cat.name || ''}`;
+                logoWrap.appendChild(logoImg);
+
+                const heading = document.createElement('h3');
+                heading.textContent = cat.name || '';
+
+                const description = document.createElement('p');
+                description.textContent = cat.description || '';
+
+                const list = document.createElement('ul');
+                detailItems.forEach((text) => {
+                    const li = document.createElement('li');
+                    li.textContent = text;
+                    list.appendChild(li);
+                });
+
+                card.append(logoWrap, heading, description, list);
                 grid.appendChild(card);
             });
         }
