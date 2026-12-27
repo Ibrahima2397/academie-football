@@ -784,3 +784,96 @@ test('gère la publication des actualités, la recherche et le calendrier des ma
     assert.equal((await request.delete(`/api/admin/news/${createdNews.body.id}`).set('Authorization', `Bearer ${adminToken}`)).status, 200);
     assert.equal((await request.delete(`/api/admin/matches/${createdMatch.body.id}`).set('Authorization', `Bearer ${adminToken}`)).status, 200);
 });
+
+test('gère les abonnements par thématique, les préférences, le désabonnement et les notifications', async () => {
+    // Refuse sans consentement explicite
+    const noConsent = await request.post('/api/subscriptions').send({
+        email: 'supporter@example.com',
+        topics: ['club', 'matchs'],
+        consent: false
+    });
+    assert.equal(noConsent.status, 400);
+
+    // Refuse sans thématique
+    const noTopics = await request.post('/api/subscriptions').send({
+        email: 'supporter@example.com',
+        topics: [],
+        consent: true
+    });
+    assert.equal(noTopics.status, 400);
+
+    // Inscription valide avec consentement et thématiques
+    const sub = await request.post('/api/subscriptions').send({
+        email: 'Supporter@Example.com',
+        fullname: 'Ibrahima Bah',
+        topics: ['matchs', 'boutique'],
+        consent: true,
+        source_page: 'accueil'
+    });
+    assert.equal(sub.status, 201);
+    assert.match(sub.body.unsubscribe_token, /^[a-f0-9]{48}$/);
+
+    // Lecture et mise à jour des préférences via le jeton
+    const manageGet = await request.get('/api/subscriptions/manage').query({ token: sub.body.unsubscribe_token });
+    assert.equal(manageGet.status, 200);
+    assert.equal(manageGet.body.email, 'supporter@example.com');
+    assert.deepEqual(manageGet.body.topics, ['matchs', 'boutique']);
+
+    const managePut = await request.put('/api/subscriptions/manage').send({
+        token: sub.body.unsubscribe_token,
+        fullname: 'Ibrahima Bah',
+        topics: ['matchs']
+    });
+    assert.equal(managePut.status, 200);
+
+    // Admin : publication de notification ciblant "matchs" -> recipient_count = 1
+    const sessionForEmail = (email) => new Promise((resolve, reject) => {
+        db.get(
+            `SELECT s.token FROM auth_sessions s
+             JOIN users u ON u.id = s.user_id
+             WHERE u.email = ? ORDER BY s.expires_at DESC LIMIT 1`,
+            [email],
+            (error, row) => error ? reject(error) : resolve(row?.token)
+        );
+    });
+    const adminToken = await sessionForEmail('admin@academiefady.com');
+    const playerToken = await sessionForEmail('joueur.test@example.com');
+
+    assert.equal((await request.get('/api/admin/subscribers')).status, 401);
+    assert.equal((await request.get('/api/admin/subscribers').set('Authorization', `Bearer ${playerToken}`)).status, 403);
+
+    const createdNotif = await request
+        .post('/api/admin/notifications')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            title: 'Match U13-U15 ce week-end',
+            message: 'Coup d’envoi samedi à 15h00 au Stade Régional.',
+            topic: 'matchs',
+            link_url: '/html/actualites.html#calendrier'
+        });
+    assert.equal(createdNotif.status, 201);
+    assert.equal(createdNotif.body.recipient_count, 1);
+
+    // Visible publiquement dans la cloche
+    const publicNotifs = await request.get('/api/notifications');
+    assert.equal(publicNotifs.status, 200);
+    assert.ok(publicNotifs.body.some((n) => n.id === createdNotif.body.id));
+
+    // Export CSV admin
+    const csvRes = await request
+        .get('/api/admin/subscribers/export.csv')
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.text, /supporter@example\.com/);
+
+    // Désabonnement immédiat par jeton
+    const unsub = await request.post('/api/subscriptions/unsubscribe').send({ token: sub.body.unsubscribe_token });
+    assert.equal(unsub.status, 200);
+    assert.equal(unsub.body.status, 'unsubscribed');
+
+    const afterUnsub = await request.get('/api/subscriptions/manage').query({ token: sub.body.unsubscribe_token });
+    assert.equal(afterUnsub.body.status, 'unsubscribed');
+
+    // Nettoyage
+    assert.equal((await request.delete(`/api/admin/notifications/${createdNotif.body.id}`).set('Authorization', `Bearer ${adminToken}`)).status, 200);
+});

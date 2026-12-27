@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abonnements &amp; Notifications - Académie FADY Football</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="../images/logo.png" alt="Académie FADY Football" class="logo-img">
+                    <div class="logo-text">
+                        <span class="logo-main">Académie</span>
+                        <span class="logo-sub">FADY Football</span>
+                    </div>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> Accueil</a></li>
+                <li><a href="academie.html"><i class="fas fa-university"></i> Académie</a></li>
+                <li><a href="programmes.html"><i class="fas fa-clipboard-list"></i> Programmes</a></li>
+                <li><a href="actualites.html"><i class="fas fa-newspaper"></i> Actualités</a></li>
+                <li><a href="boutique.html"><i class="fas fa-shopping-bag"></i> Boutique</a></li>
+                <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="nav-tool-wrapper">
+                    <button class="notif-btn" id="notifBtn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" hidden>0</span>
+                    </button>
+                    <div class="notif-panel" id="notifPanel"></div>
+                </div>
+                <div class="auth-links">
+                    <a href="connexion.html" class="auth-btn login"><i class="fas fa-user"></i> Connexion</a>
+                    <a href="inscription.html" class="auth-btn signup"><i class="fas fa-user-plus"></i> Inscription</a>
+                </div>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-bell" aria-hidden="true"></i> Centre d’abonnements &amp; alertes</h1>
+            <p>Gérez vos préférences de notification ou désabonnez-vous librement en un clic.</p>
+        </div>
+    </header>
+
+    <main class="container sub-center-main">
+        <!-- Carte de gestion si jeton valide -->
+        <section class="sub-center-card is-highlighted" id="subManageCard" hidden>
+            <div class="sub-center-card-head">
+                <div>
+                    <h2>Mes préférences actives</h2>
+                    <p>Adresse : <strong id="manageSubEmail">—</strong></p>
+                </div>
+                <span class="order-status-pill is-paye" id="manageSubStatusBadge">Abonnement actif</span>
+            </div>
+            <form id="manageSubSaveForm" class="sub-center-form">
+                <div class="form-group">
+                    <label for="manageSubName">Votre nom (optionnel)</label>
+                    <input type="text" id="manageSubName" maxlength="100" placeholder="Ex. Mamadou Diallo">
+                </div>
+                <fieldset class="checkout-fieldset">
+                    <legend>Thématiques souhaitées</legend>
+                    <div class="sub-center-topics">
+                        <label><input type="checkbox" name="manageTopics" value="club"> <span><strong>Actualités du club</strong> — Annonces et vie officielle de l’académie</span></label>
+                        <label><input type="checkbox" name="manageTopics" value="matchs"> <span><strong>Matchs &amp; résultats</strong> — Calendrier, scores et directs</span></label>
+                        <label><input type="checkbox" name="manageTopics" value="detections"> <span><strong>Détections &amp; inscriptions</strong> — Sessions de recrutement et rentrées</span></label>
+                        <label><input type="checkbox" name="manageTopics" value="boutique"> <span><strong>Boutique &amp; offres</strong> — Nouveaux maillots et équipements</span></label>
+                    </div>
+                </fieldset>
+                <div class="sub-center-actions">
+                    <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Enregistrer mes préférences</button>
+                    <button type="button" class="btn-secondary btn-danger-outline" id="manageSubUnsubBtn"><i class="fas fa-bell-slash"></i> Me désabonner</button>
+                </div>
+                <p id="manageSubFeedback" class="sub-center-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <div class="sub-center-grid">
+            <!-- Nouvel abonnement -->
+            <section class="sub-center-card">
+                <h2><i class="fas fa-envelope-open-text" aria-hidden="true"></i> S’abonner aux alertes du club</h2>
+                <p>Recevez uniquement les informations que vous choisissez.</p>
+                <form id="subCenterNewForm" class="sub-center-form">
+                    <div class="form-group">
+                        <label for="subCenterName">Votre nom (optionnel)</label>
+                        <input type="text" id="subCenterName" maxlength="100" placeholder="Ex. Fatoumata Barry">
+                    </div>
+                    <div class="form-group">
+                        <label for="subCenterEmail">Adresse email *</label>
+                        <input type="email" id="subCenterEmail" required maxlength="254" placeholder="f.barry@exemple.com">
+                    </div>
+                    <div class="sub-center-topics">
+                        <label><input type="checkbox" name="centerTopics" value="club" checked> <span>Actualités du club</span></label>
+                        <label><input type="checkbox" name="centerTopics" value="matchs" checked> <span>Matchs &amp; résultats</span></label>
+                        <label><input type="checkbox" name="centerTopics" value="detections" checked> <span>Détections &amp; inscriptions</span></label>
+                        <label><input type="checkbox" name="centerTopics" value="boutique" checked> <span>Boutique &amp; offres</span></label>
+                    </div>
+                    <label class="newsletter-consent-row is-light">
+                        <input type="checkbox" id="subCenterConsent" required>
+                        <span>J’accepte de recevoir les communications sélectionnées de l’Académie FADY Football.</span>
+                    </label>
+                    <button type="submit" class="btn-primary"><i class="fas fa-bell"></i> Activer mon abonnement</button>
+                    <p id="subCenterNewStatus" class="sub-center-status" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <!-- Désabonnement rapide -->
+            <section class="sub-center-card">
+                <h2><i class="fas fa-bell-slash" aria-hidden="true"></i> Se désabonner</h2>
+                <p>Vous pouvez retirer votre adresse email à tout moment, immédiatement et sans connexion.</p>
+                <form id="subQuickUnsubForm" class="sub-center-form">
+                    <div class="form-group">
+                        <label for="subQuickUnsubEmail">Adresse email à désabonner *</label>
+                        <input type="email" id="subQuickUnsubEmail" required maxlength="254" placeholder="votre.email@exemple.com">
+                    </div>
+                    <button type="submit" class="btn-secondary btn-danger-outline"><i class="fas fa-times-circle"></i> Me désabonner maintenant</button>
+                    <p id="subQuickUnsubStatus" class="sub-center-status" role="status" aria-live="polite"></p>
+                </form>
+                <div class="sub-privacy-note">
+                    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                    <span>Vos données sont conservées uniquement pour gérer vos alertes et ne sont jamais vendues ni partagées à des tiers.</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="../index.html" class="footer-logo has-dynamic-stars">
+                        <div class="club-trophy-stars club-trophy-stars--footer" data-trophy-stars role="img" aria-label="2 trophées remportés par l’Académie FADY Football">
+                            <span aria-hidden="true">★</span><span aria-hidden="true">★</span>
+                        </div>
+                        <img src="../images/logo.png" alt="Logo Académie FADY Football" class="logo-img">
+                        <div class="logo-text">
+                            <span class="logo-main">Académie</span>
+                            <span class="logo-sub">FADY Football</span>
+                            <span class="footer-logo-origin">Labé, Guinée · Depuis 2023</span>
+                        </div>
+                    </a>
+                    <p>L’excellence dans la formation des jeunes footballeurs à Labé, Guinée.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>L’Académie</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html"><i class="fas fa-chevron-right"></i> Accueil</a></li>
+                        <li><a href="actualites.html"><i class="fas fa-chevron-right"></i> Actualités</a></li>
+                        <li><a href="boutique.html"><i class="fas fa-chevron-right"></i> Boutique</a></li>
+                        <li><a href="contact.html"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 <strong>Académie FADY Football</strong> · Labé, Guinée. Tous droits réservés.</p>
+                <div class="footer-legal">
+                    <a href="abonnements.html">Abonnements</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="dashboard.html?admin=1">Administration</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/subscriptions.js"></script>
+</body>
+</html>

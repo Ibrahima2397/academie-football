@@ -313,6 +313,18 @@ async function loadClubTrophyStars() {
 window.renderTrophyStarsInto = renderTrophyStarsInto;
 window.applyClubTrophyStars = applyClubTrophyStars;
 
+// Chargement global du module Abonnements & Notifications (cloche live sur toutes les pages)
+(function loadSubscriptionsModule() {
+    if (window.FadySubscriptions) return;
+    const isSubfolder = window.location.pathname.includes('/html/');
+    const scriptPath = isSubfolder ? '../js/subscriptions.js' : 'js/subscriptions.js';
+    if (document.querySelector(`script[src*="subscriptions.js"]`)) return;
+    const tag = document.createElement('script');
+    tag.src = scriptPath;
+    tag.defer = true;
+    document.head.appendChild(tag);
+})();
+
 // Gestion globale de la navbar de session au chargement
 document.addEventListener('DOMContentLoaded', () => {
     loadClubTrophyStars();

@@ -10,7 +10,8 @@ const migrations = [
     require('./009-club-trophy-stars'),
     require('./010-shop-orders-and-stock'),
     require('./011-product-category-visuals'),
-    require('./012-news-and-matches')
+    require('./012-news-and-matches'),
+    require('./013-subscriptions-and-notifications')
 ];
 
 function run(db, sql, parameters = []) {

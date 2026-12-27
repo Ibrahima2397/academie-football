@@ -98,6 +98,7 @@
                 <a href="#" class="nav-tab-link" data-target="admin-payments" id="tabAdminPayments"><i class="fas fa-money-check-alt"></i> Paiements</a>
                 <a href="#" class="nav-tab-link" data-target="admin-shop" id="tabAdminShop"><i class="fas fa-store"></i> Boutique &amp; Commandes</a>
                 <a href="#" class="nav-tab-link" data-target="admin-news" id="tabAdminNews"><i class="fas fa-newspaper"></i> Actualités &amp; Matchs</a>
+                <a href="#" class="nav-tab-link" data-target="admin-subscriptions" id="tabAdminSubscriptions"><i class="fas fa-bell"></i> Abonnements &amp; Alertes</a>
                 <a href="#" class="nav-tab-link" data-target="admin-messages" id="tabAdminMessages"><i class="fas fa-envelope-open-text"></i> Messages</a>
                 <a href="#" class="nav-tab-link" data-target="admin-management" id="tabAdminManagement"><i class="fas fa-cogs"></i> Gestion Club</a>
                 <a href="#" class="nav-tab-link" data-target="admin-roadmap" id="tabAdminRoadmap"><i class="fas fa-code-branch"></i> Développements</a>
@@ -800,6 +801,127 @@
                 </div>
             </section>
 
+            <!-- 7quater. Admin Abonnements & Alertes -->
+            <section class="dashboard-section hidden" id="admin-subscriptions">
+                <div class="section-title">
+                    <h2><i class="fas fa-bell"></i> Abonnements &amp; Notifications du Club</h2>
+                    <p>Gérez les visiteurs abonnés (avec consentement), exportez la liste CSV et diffusez des alertes instantanées dans la cloche du site.</p>
+                </div>
+
+                <div class="shop-kpi-grid">
+                    <div class="shop-kpi-card is-success">
+                        <span>Abonnés actifs</span>
+                        <strong id="subKpiActive">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-danger">
+                        <span>Désabonnés</span>
+                        <strong id="subKpiUnsub">0</strong>
+                    </div>
+                    <div class="shop-kpi-card">
+                        <span>Alertes publiées</span>
+                        <strong id="subKpiNotifs">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-warning">
+                        <span>Thème Matchs</span>
+                        <strong id="subKpiMatchs">0</strong>
+                    </div>
+                    <div class="shop-kpi-card">
+                        <span>Thème Boutique</span>
+                        <strong id="subKpiBoutique">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+                    <h3><i class="fas fa-bullhorn"></i> Publier une nouvelle notification</h3>
+                    <form id="adminNotificationForm" class="dashboard-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="adminNotifTitle">Titre de l’alerte *</label>
+                                <input type="text" id="adminNotifTitle" required maxlength="120" placeholder="Ex. Détection U13-U15 ce samedi">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNotifTopic">Thématique ciblée *</label>
+                                <select id="adminNotifTopic">
+                                    <option value="all">Tous les abonnés</option>
+                                    <option value="club">Actualités du club</option>
+                                    <option value="matchs">Matchs &amp; résultats</option>
+                                    <option value="detections">Détections &amp; inscriptions</option>
+                                    <option value="boutique">Boutique &amp; offres</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminNotifMessage">Message *</label>
+                                <textarea id="adminNotifMessage" rows="2" required maxlength="500" placeholder="Ex. Rendez-vous au Grand Stade Régional de Labé à 8h30."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminNotifLink">Lien associé (optionnel)</label>
+                                <input type="text" id="adminNotifLink" maxlength="300" placeholder="/html/actualites.html ou /html/boutique.html">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Diffuser la notification</button>
+                    </form>
+                    <small style="display:block; margin-top:0.65rem; color:#64748b;">La notification s’affiche immédiatement dans la cloche du site et comptabilise les abonnés correspondant à la thématique.</small>
+                </div>
+
+                <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+                    <h3>Historique des notifications publiées</h3>
+                    <div class="table-wrapper">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Titre / Message</th>
+                                    <th>Thématique</th>
+                                    <th>Ciblage</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminNotificationsBody">
+                                <tr><td colspan="5" class="text-center">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="section-title--flex" style="margin-bottom: 1rem;">
+                        <h3 style="margin:0;">Liste des abonnés</h3>
+                        <button type="button" class="btn-secondary btn-sm" id="adminExportSubscribersBtn"><i class="fas fa-file-csv"></i> Exporter CSV (actifs)</button>
+                    </div>
+                    <div class="shop-admin-toolbar">
+                        <input type="text" id="adminSubSearch" placeholder="Rechercher par email ou nom…">
+                        <select id="adminSubStatusFilter" aria-label="Filtrer par statut">
+                            <option value="all">Tous les statuts</option>
+                            <option value="active">Actifs</option>
+                            <option value="unsubscribed">Désabonnés</option>
+                        </select>
+                        <select id="adminSubTopicFilter" aria-label="Filtrer par thématique">
+                            <option value="all">Toutes thématiques</option>
+                            <option value="club">Actualités</option>
+                            <option value="matchs">Matchs</option>
+                            <option value="detections">Détections</option>
+                            <option value="boutique">Boutique</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Email / Nom</th>
+                                    <th>Thématiques</th>
+                                    <th>Statut</th>
+                                    <th>Consentement</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminSubscribersBody">
+                                <tr><td colspan="5" class="text-center">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- 7. Admin Messages -->
             <section class="dashboard-section hidden" id="admin-messages">
                 <div class="section-title">
@@ -1014,9 +1136,9 @@
                     <article class="roadmap-card">
                         <div class="roadmap-card-heading">
                             <h3><i class="fas fa-bell" aria-hidden="true"></i> Abonnements et notifications</h3>
-                            <span class="roadmap-status">À développer</span>
+                            <span class="roadmap-status is-done">Disponible</span>
                         </div>
-                        <p>Mettre en place des abonnements aux nouveautés avec le consentement et le désabonnement des utilisateurs.</p>
+                        <p>Gérez les abonnements par thématique, la cloche d’alertes en direct et le désabonnement libre depuis <strong>Abonnements &amp; Alertes</strong>.</p>
                         <ul>
                             <li>Enregistrer et gérer les abonnés</li>
                             <li>Notifier les abonnés lors d’une nouvelle actualité</li>
@@ -1036,6 +1158,7 @@
     <script src="../js/settings-admin.js"></script>
     <script src="../js/shop-admin.js"></script>
     <script src="../js/news-admin.js"></script>
+    <script src="../js/subscriptions-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -1073,6 +1196,7 @@
             window.initClubSettingsManagement(user.role);
             window.initShopManagement(user.role);
             window.initNewsManagement(user.role);
+            window.initSubscriptionsManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');
@@ -1351,6 +1475,7 @@
                 document.getElementById('tabAdminPayments').style.display = 'block';
                 document.getElementById('tabAdminShop').style.display = 'block';
                 document.getElementById('tabAdminNews').style.display = 'block';
+                document.getElementById('tabAdminSubscriptions').style.display = 'block';
                 document.getElementById('tabAdminMessages').style.display = 'block';
                 document.getElementById('tabAdminManagement').style.display = 'block';
                 document.getElementById('tabAdminRoadmap').style.display = 'block';

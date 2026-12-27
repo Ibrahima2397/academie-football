@@ -15,6 +15,11 @@ Plateforme web complète pour l’**Académie FADY Football** (Labé, Guinée) :
 - **Actualités & calendrier des matchs** :
   - Publication, édition et suppression d’actualités et de matchs (score, statut `Programmé` / `Terminé` / `Reporté`) depuis **Mon espace → Actualités & Matchs**.
   - Recherche dynamique (`?q=...`) et filtre par catégorie sur `html/actualites.html`, et affichage des 3 dernières annonces sur la page d’accueil.
+- **Abonnements & notifications (style grand club)** :
+  - Bandeau d’abonnement avec choix de thématiques (`Actualités`, `Matchs`, `Détections`, `Boutique`) et consentement explicite sur l’accueil, Actualités et Boutique.
+  - Page dédiée **Centre d’abonnements & alertes** (`html/abonnements.html`) permettant de gérer ses préférences par jeton ou de se désabonner immédiatement en un clic.
+  - Cloche de notifications en direct dans la barre de navigation sur tout le site (compteur non lu, « Tout lire »).
+  - Console administrateur **Abonnements & Alertes** : KPIs, diffusion de notifications ciblées par thématique, liste filtrable et export CSV sécurisé.
 - **Cotisations & reçus** : déclaration hors ligne des cotisations par période, validation administrative et génération de reçus numérotés.
 - **Historique membre** : onglet **Mes Commandes** pour consulter ses achats boutique, paiements et livraisons.
 
@@ -35,13 +40,16 @@ Academie/
 │   ├── directors-admin.js        # Administration des dirigeants
 │   ├── teams-admin.js            # Photos d’entraîneurs des équipes
 │   ├── settings-admin.js         # Réglage des étoiles / trophées du club
+│   ├── subscriptions.js          # Bandeau newsletter, cloche live & désabonnement
+│   ├── subscriptions-admin.js    # Console admin abonnés, alertes & export CSV
 │   └── catalog-fallback.js       # Catalogue de secours hors ligne (60 produits)
 ├── lib/
 │   ├── security.js               # Helmet + CSP, CORS, rate-limit, validations
 │   ├── backups.js                # Sauvegardes SQLite vérifiées (integrity_check)
 │   ├── shop-orders.js            # Routes commandes, stocks & paiements Guinée
-│   └── news.js                   # Routes actualités & calendrier des matchs
-├── migrations/                   # 12 migrations SQLite versionnées & transactionnelles
+│   ├── news.js                   # Routes actualités & calendrier des matchs
+│   └── subscriptions.js          # Routes abonnements, préférences & notifications
+├── migrations/                   # 13 migrations SQLite versionnées & transactionnelles
 ├── data/catalog-seed.json        # Données initiales des 60 produits
 ├── html/                         # Pages secondaires & dashboard
 ├── images/                       # Logo, visuels généraux, SVG dirigeants & 60 produits
