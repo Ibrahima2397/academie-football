@@ -48,6 +48,7 @@ test('applique une migration versionnée sur une base historique sans perdre les
     await run(db, 'CREATE TABLE gallery_media (id INTEGER PRIMARY KEY, file_name TEXT)');
     await run(db, 'CREATE TABLE teams (id INTEGER PRIMARY KEY, name TEXT)');
     await run(db, 'CREATE TABLE trainings (id INTEGER PRIMARY KEY, day_of_week TEXT, start_time TEXT, end_time TEXT, location TEXT)');
+    await run(db, 'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price_gnf INTEGER)');
     await run(db, 'INSERT INTO categories VALUES (1, ?, ?, 50)', ['Enfants (U8-U12)', 'Ancienne catégorie']);
     await run(db, 'INSERT INTO categories VALUES (2, ?, ?, 75)', ['Seniors D1', 'Équipe senior engagée en Division 1']);
     await run(db, 'INSERT INTO categories VALUES (3, ?, ?, 120)', ['U15 Régional', 'Équipe U15 engagée au niveau régional']);
@@ -96,7 +97,12 @@ test('applique une migration versionnée sur une base historique sans perdre les
     assert.equal((await get(db, 'SELECT name FROM teams WHERE id = 3')).name, 'Les Vétérans de Fady');
     assert.equal((await get(db, 'SELECT start_time, location FROM trainings WHERE id = 1')).start_time, '10h00');
     assert.equal((await get(db, "SELECT value FROM club_settings WHERE key = 'trophy_stars'")).value, '2');
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 9);
+    const productColumns = await new Promise((resolve, reject) => {
+        db.all('PRAGMA table_info(products)', (error, rows) => error ? reject(error) : resolve(rows));
+    });
+    assert.ok(productColumns.some((column) => column.name === 'stock_quantity'));
+    assert.ok(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'shop_orders'"));
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 10);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

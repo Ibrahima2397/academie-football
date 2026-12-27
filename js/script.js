@@ -1160,7 +1160,7 @@ async function loadShopCatalog() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('product-list')) {
+    if (document.getElementById('product-list') && !window.FadyShop) {
         loadShopCatalog();
     }
 });

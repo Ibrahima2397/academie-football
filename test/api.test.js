@@ -553,3 +553,125 @@ test('permet au public de lire les étoiles de trophées et à l’administrateu
         .send({ trophy_stars: 2 });
     assert.equal(reset.status, 200);
 });
+
+test('gère le stock, les commandes boutique, les paiements électroniques Guinée et le suivi', async () => {
+    const methodsRes = await request.get('/api/shop/payment-methods');
+    assert.equal(methodsRes.status, 200);
+    const methodIds = methodsRes.body.methods.map((m) => m.id);
+    for (const expected of ['orange_money', 'mtn_momo', 'paycard', 'card', 'bank_transfer', 'cash_on_delivery']) {
+        assert.ok(methodIds.includes(expected), `Moyen de paiement manquant: ${expected}`);
+    }
+
+    const sessionForEmail = (email) => new Promise((resolve, reject) => {
+        db.get(
+            `SELECT s.token FROM auth_sessions s
+             JOIN users u ON u.id = s.user_id
+             WHERE u.email = ? ORDER BY s.expires_at DESC LIMIT 1`,
+            [email],
+            (error, row) => error ? reject(error) : resolve(row?.token)
+        );
+    });
+    const adminToken = await sessionForEmail('admin@academiefady.com');
+    const playerToken = await sessionForEmail('joueur.test@example.com');
+    assert.ok(adminToken && playerToken);
+
+    const createdProd = await request
+        .post('/api/admin/products')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            name: 'Maillot Édition Test',
+            brand: 'FADY',
+            category: 'equipements-joueur',
+            price_gnf: 150000,
+            stock_quantity: 5,
+            sizes: 'M, L',
+            image_url: ''
+        });
+    assert.equal(createdProd.status, 201);
+    const productId = createdProd.body.productId;
+
+    // Refuser un numéro de carte bancaire brut dans payment_reference
+    const cardRejected = await request.post('/api/orders').send({
+        customer_name: 'Mamadou Diallo',
+        customer_phone: '+224620112233',
+        delivery_mode: 'pickup',
+        payment_method: 'card',
+        payment_reference: '4111222233334444',
+        items: [{ product_id: productId, size: 'M', quantity: 1 }]
+    });
+    assert.equal(cardRejected.status, 400);
+
+    // Refuser une quantité supérieure au stock
+    const overStock = await request.post('/api/orders').send({
+        customer_name: 'Mamadou Diallo',
+        customer_phone: '+224620112233',
+        delivery_mode: 'pickup',
+        payment_method: 'orange_money',
+        items: [{ product_id: productId, size: 'M', quantity: 6 }]
+    });
+    assert.equal(overStock.status, 409);
+
+    // Créer une commande valide Orange Money avec livraison
+    const orderRes = await request.post('/api/orders').send({
+        customer_name: 'Mamadou Diallo',
+        customer_phone: '+224 620 11 22 33',
+        delivery_mode: 'delivery',
+        delivery_address: 'Quartier Tata, Labé',
+        payment_method: 'orange_money',
+        payment_reference: 'OM261227-999',
+        items: [{ product_id: productId, size: 'L', quantity: 2, price_gnf: 1 }] // prix falsifié ignoré par le serveur
+    });
+    assert.equal(orderRes.status, 201);
+    const order = orderRes.body.order;
+    assert.match(order.order_number, /^CMD-\d{4}-\d{4}$/);
+    assert.equal(order.subtotal_gnf, 300000);
+    assert.equal(order.delivery_fee_gnf, 25000);
+    assert.equal(order.total_gnf, 325000);
+    assert.equal(order.payment_status, 'en_verification');
+
+    // Vérifier la décrémentation de stock (5 - 2 = 3)
+    const afterOrderProd = await new Promise((resolve, reject) => {
+        db.get('SELECT stock_quantity FROM products WHERE id = ?', [productId], (err, row) => err ? reject(err) : resolve(row));
+    });
+    assert.equal(afterOrderProd.stock_quantity, 3);
+
+    // Suivi public avec bon/mauvais téléphone
+    const badTrack = await request.get('/api/orders/track').query({
+        order_number: order.order_number,
+        phone: '600000000'
+    });
+    assert.equal(badTrack.status, 404);
+
+    const goodTrack = await request.get('/api/orders/track').query({
+        order_number: order.order_number,
+        phone: '620112233'
+    });
+    assert.equal(goodTrack.status, 200);
+    assert.equal(goodTrack.body.order.order_number, order.order_number);
+
+    // Sécurité admin sur /api/admin/orders
+    assert.equal((await request.get('/api/admin/orders')).status, 401);
+    assert.equal((await request.get('/api/admin/orders').set('Authorization', `Bearer ${playerToken}`)).status, 403);
+
+    const adminList = await request.get('/api/admin/orders').set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(adminList.status, 200);
+    assert.ok(adminList.body.orders.some((o) => o.id === order.id));
+
+    // Annuler la commande -> le stock revient à 5 une seule fois
+    const cancelled = await request
+        .put(`/api/admin/orders/${order.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ order_status: 'annulee', payment_status: 'refuse' });
+    assert.equal(cancelled.status, 200);
+
+    // Deuxième mise à jour sur commande annulée -> pas de double réintégration
+    await request
+        .put(`/api/admin/orders/${order.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ order_status: 'annulee', admin_notes: 'Déjà annulée' });
+
+    const restocked = await new Promise((resolve, reject) => {
+        db.get('SELECT stock_quantity FROM products WHERE id = ?', [productId], (err, row) => err ? reject(err) : resolve(row));
+    });
+    assert.equal(restocked.stock_quantity, 5);
+});

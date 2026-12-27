@@ -159,47 +159,75 @@
 
     <main class="container">
         <section class="shop-hero-banner">
-            <div class="shop-hero-badge"><i class="fas fa-info-circle"></i> Catalogue indicatif — Académie FADY</div>
-            <h2>Catalogue d’équipements de football</h2>
-            <p>Consultez les articles présentés et contactez l’académie pour confirmer les références, les prix et les disponibilités.</p>
-            <div class="shop-trust-pills">
-                <div class="trust-pill"><i class="fas fa-envelope"></i> Demande de renseignements par e-mail</div>
-                <div class="trust-pill"><i class="fas fa-info-circle"></i> Prix et disponibilité à confirmer</div>
-                <div class="trust-pill"><i class="fas fa-ban"></i> Aucun paiement sur ce site</div>
+            <div class="shop-hero-badge"><i class="fas fa-shopping-bag"></i> Boutique officielle — Académie FADY Football</div>
+            <h2>Équipements &amp; Maillots de l’Académie</h2>
+            <p>Commandez vos tenues, crampons, ballons et accessoires avec suivi des stocks, retrait à Labé ou livraison, et paiement électronique en Guinée.</p>
+            <div class="shop-payment-strip" aria-label="Moyens de paiement acceptés en Guinée">
+                <span class="pay-chip pay-chip--om">Orange Money</span>
+                <span class="pay-chip pay-chip--momo">MTN MoMo</span>
+                <span class="pay-chip pay-chip--paycard">PayCard</span>
+                <span class="pay-chip pay-chip--card">Visa / Mastercard</span>
+                <span class="pay-chip pay-chip--bank">Virement</span>
+                <span class="pay-chip pay-chip--cash">Espèces (GNF)</span>
+            </div>
+            <div class="shop-hero-actions">
+                <button type="button" class="shop-hero-btn is-primary" data-open-cart>
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i> Mon panier <span class="cart-count-pill" data-cart-count hidden>0</span>
+                </button>
+                <button type="button" class="shop-hero-btn is-secondary" data-open-track>
+                    <i class="fas fa-box-open" aria-hidden="true"></i> Suivre ma commande
+                </button>
             </div>
         </section>
 
-        <section class="catalogue-notice" role="note" style="margin: 1.5rem 0; padding: 1.25rem; border-left: 4px solid #f59e0b; background: #fffbeb; color: #78350f;">
-            <strong>Catalogue indicatif — pas de boutique transactionnelle.</strong> Les articles, marques, descriptions, prix et disponibilités affichés sont à confirmer auprès de l’académie. Le site ne vérifie pas le stock, n’enregistre pas de commande et ne traite aucun paiement. Le bouton prépare uniquement un e-mail que vous pourrez vérifier avant envoi.
+        <section class="catalogue-notice shop-security-banner" role="note">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            <div>
+                <strong>Paiements électroniques sécurisés (Guinée).</strong> Vos commandes et les stocks disponibles sont enregistrés en temps réel. Pour <strong>Orange Money, MTN MoMo, PayCard, carte bancaire ou virement</strong>, indiquez uniquement votre <em>référence de transaction</em> pour confirmation par l’administration : <strong>ne saisissez jamais votre code PIN ni votre code CVV</strong> sur ce site.
+            </div>
         </section>
 
         <section id="produits" class="products">
-            
-            <!-- Controls Bar: Search & Sort -->
+            <!-- Controls Bar: Search, Filters, Sort & Cart -->
             <div class="shop-controls-bar">
                 <div class="shop-search-box">
-                    <i class="fas fa-search"></i>
+                    <i class="fas fa-search" aria-hidden="true"></i>
                     <input type="text" id="shopSearchInput" placeholder="Rechercher un maillot, des crampons, un ballon...">
                 </div>
-                
+
+                <label class="shop-stock-toggle">
+                    <input type="checkbox" id="shopInStockOnly">
+                    <span>En stock uniquement</span>
+                </label>
+
                 <div class="shop-sort-box">
-                    <select id="shopSortSelect">
-                        <option value="default">Trier par : Recommandés</option>
-                        <option value="price-asc">Prix : du + bas au + haut</option>
-                        <option value="price-desc">Prix : du + haut au + bas</option>
+                    <select id="shopSortSelect" aria-label="Trier les articles">
+                        <option value="default">Trier : Recommandés</option>
+                        <option value="price-asc">Prix : croissant</option>
+                        <option value="price-desc">Prix : décroissant</option>
+                        <option value="stock-desc">Stock disponible</option>
                     </select>
                 </div>
+
+                <button type="button" class="shop-cart-btn" data-open-cart aria-label="Ouvrir le panier">
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                    <span>Panier</span>
+                    <span class="cart-count-pill" data-cart-count hidden>0</span>
+                </button>
             </div>
 
             <!-- Category Filter Pills -->
-            <div id="category-tabs" class="category-tabs">
-                <button class="category-btn active" data-category="all"><i class="fas fa-th-large"></i> Tous les articles</button>
-                <button class="category-btn" data-category="equipements-joueur"><i class="fas fa-tshirt"></i> Tenues &amp; Crampons</button>
-                <button class="category-btn" data-category="gardien"><i class="fas fa-mitten"></i> Gardien de But</button>
-                <button class="category-btn" data-category="ballons"><i class="fas fa-futbol"></i> Ballons</button>
-                <button class="category-btn" data-category="entrainement"><i class="fas fa-running"></i> Matériel d'Entraînement</button>
-                <button class="category-btn" data-category="terrain"><i class="fas fa-border-all"></i> Équipements Terrain</button>
-                <button class="category-btn" data-category="accessoires"><i class="fas fa-first-aid"></i> Accessoires &amp; Soins</button>
+            <div class="shop-toolbar-meta">
+                <div id="category-tabs" class="category-tabs">
+                    <button type="button" class="category-btn active" data-category="all"><i class="fas fa-th-large"></i> Tous</button>
+                    <button type="button" class="category-btn" data-category="equipements-joueur"><i class="fas fa-tshirt"></i> Tenues &amp; Crampons</button>
+                    <button type="button" class="category-btn" data-category="gardien"><i class="fas fa-mitten"></i> Gardien</button>
+                    <button type="button" class="category-btn" data-category="ballons"><i class="fas fa-futbol"></i> Ballons</button>
+                    <button type="button" class="category-btn" data-category="entrainement"><i class="fas fa-running"></i> Entraînement</button>
+                    <button type="button" class="category-btn" data-category="terrain"><i class="fas fa-border-all"></i> Terrain</button>
+                    <button type="button" class="category-btn" data-category="accessoires"><i class="fas fa-first-aid"></i> Accessoires</button>
+                </div>
+                <span class="shop-result-count" id="shopResultCount" aria-live="polite"></span>
             </div>
 
             <!-- Product Grid -->
@@ -208,11 +236,176 @@
             </div>
         </section>
 
-        <section class="shop-features-section" role="note">
-            <p>Pour connaître les conditions éventuelles de disponibilité, de retrait ou de livraison, contactez l’académie par e-mail. Aucune condition de paiement, livraison ou échange n’est garantie par ce catalogue.
-            </p>
+        <section class="shop-features-section shop-trust-grid" aria-label="Engagements boutique">
+            <article class="shop-trust-item">
+                <i class="fas fa-mobile-alt" aria-hidden="true"></i>
+                <h3>Paiements Guinée</h3>
+                <p>Orange Money, MTN MoMo, PayCard, virement, carte (via lien sécurisé) et espèces en GNF.</p>
+            </article>
+            <article class="shop-trust-item">
+                <i class="fas fa-truck" aria-hidden="true"></i>
+                <h3>Retrait ou livraison</h3>
+                <p>Retrait gratuit à l’Académie FADY Football ou livraison à domicile dans Labé.</p>
+            </article>
+            <article class="shop-trust-item">
+                <i class="fas fa-boxes" aria-hidden="true"></i>
+                <h3>Stocks en direct</h3>
+                <p>Quantités vérifiées côté serveur et réservation immédiate lors de votre commande.</p>
+            </article>
+            <article class="shop-trust-item">
+                <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                <h3>Suivi de commande</h3>
+                <p>Consultez l’état du paiement et de la livraison à tout moment avec votre numéro <code>CMD-…</code>.</p>
+            </article>
         </section>
     </main>
+
+    <!-- Panier latéral -->
+    <div class="shop-cart-backdrop" id="shopCartBackdrop" hidden></div>
+    <aside class="shop-cart-drawer" id="shopCartDrawer" aria-label="Panier d’achat" aria-hidden="true">
+        <div class="cart-drawer-header">
+            <h3><i class="fas fa-shopping-cart" aria-hidden="true"></i> Mon Panier</h3>
+            <button type="button" class="shop-modal-close" data-close-cart aria-label="Fermer le panier">&times;</button>
+        </div>
+        <div class="cart-drawer-body" id="shopCartItems"></div>
+        <div class="cart-drawer-footer">
+            <div class="cart-subtotal-row">
+                <span>Sous-total estimé</span>
+                <strong id="shopCartSubtotal">0 GNF</strong>
+            </div>
+            <small class="cart-delivery-note">Retrait gratuit à l’académie · Livraison Labé : <span id="deliveryFeeBadge">25 000 GNF</span></small>
+            <button type="button" class="btn-primary cart-checkout-btn" id="shopCartCheckoutBtn" disabled>
+                <i class="fas fa-lock" aria-hidden="true"></i> Valider la commande
+            </button>
+            <button type="button" class="btn-secondary cart-clear-btn" id="shopCartClearBtn" disabled>Vider le panier</button>
+        </div>
+    </aside>
+
+    <!-- Modale Checkout (Commande + Paiement électronique Guinée) -->
+    <div class="shop-modal-overlay" id="shopCheckoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+        <div class="shop-modal-content shop-checkout-modal">
+            <button type="button" class="shop-modal-close" data-close-checkout aria-label="Fermer">&times;</button>
+
+            <div id="checkoutFormView">
+                <div class="checkout-modal-header">
+                    <h3 id="checkoutModalTitle"><i class="fas fa-lock" aria-hidden="true"></i> Finaliser votre commande</h3>
+                    <p>Renseignez vos coordonnées, votre mode de réception et votre moyen de paiement électronique.</p>
+                </div>
+
+                <div class="checkout-error-box" id="checkoutErrorBox" role="alert" hidden></div>
+
+                <form id="shopCheckoutForm" class="checkout-form">
+                    <div class="checkout-grid">
+                        <div class="checkout-left">
+                            <fieldset class="checkout-fieldset">
+                                <legend>1. Coordonnées client</legend>
+                                <div class="form-group">
+                                    <label for="checkoutName">Nom complet *</label>
+                                    <input type="text" id="checkoutName" required maxlength="120" placeholder="Ex. Mamadou Diallo">
+                                </div>
+                                <div class="checkout-row-2">
+                                    <div class="form-group">
+                                        <label for="checkoutPhone">Téléphone (Guinée) *</label>
+                                        <input type="tel" id="checkoutPhone" required maxlength="20" placeholder="+224 620 00 00 00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checkoutEmail">Email (optionnel)</label>
+                                        <input type="email" id="checkoutEmail" maxlength="254" placeholder="m.diallo@exemple.com">
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="checkout-fieldset">
+                                <legend>2. Réception / Livraison</legend>
+                                <div class="shop-delivery-options">
+                                    <button type="button" class="shop-delivery-option selected" data-delivery-choice="pickup" aria-pressed="true">
+                                        <i class="fas fa-store" aria-hidden="true"></i> Retrait gratuit (Labé)
+                                    </button>
+                                    <button type="button" class="shop-delivery-option" data-delivery-choice="delivery" aria-pressed="false">
+                                        <i class="fas fa-truck" aria-hidden="true"></i> Livraison Labé
+                                    </button>
+                                </div>
+                                <div id="checkoutDeliveryAddressBox" class="checkout-address-box" hidden>
+                                    <label for="checkoutAddress">Quartier, adresse ou point de repère *</label>
+                                    <textarea id="checkoutAddress" rows="2" maxlength="400" placeholder="Ex. Quartier Tata, près du Grand Stade Régional"></textarea>
+                                    <button type="button" class="share-location-btn" id="checkoutGpsBtn">
+                                        <i class="fas fa-location-crosshairs" aria-hidden="true"></i> Ajouter ma position GPS
+                                    </button>
+                                    <small id="checkoutGpsStatus" class="delivery-location-status"></small>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="checkout-fieldset">
+                                <legend>3. Mode de paiement (Guinée)</legend>
+                                <div id="checkoutPaymentMethods" class="payment-methods-grid"></div>
+                                <div id="checkoutPaymentInstructions" class="payment-instructions-box" role="note"></div>
+                                <div id="checkoutPaymentRefWrap" class="form-group">
+                                    <label for="checkoutPaymentRef">Référence de transaction (si déjà payé)</label>
+                                    <input type="text" id="checkoutPaymentRef" maxlength="80" placeholder="Ex. OM261227-123456 ou ID PayCard">
+                                    <small>Facultatif maintenant : vous pourrez aussi l’envoyer plus tard depuis « Suivre ma commande ».</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkoutNote">Note ou préférence (optionnel)</label>
+                                    <input type="text" id="checkoutNote" maxlength="300" placeholder="Ex. Appeler avant la livraison">
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <aside class="checkout-summary-box">
+                            <h4>Récapitulatif</h4>
+                            <ul id="checkoutItemsSummary" class="checkout-items-list"></ul>
+                            <div class="checkout-total-lines">
+                                <div><span>Sous-total</span><strong id="checkoutSubtotal">0 GNF</strong></div>
+                                <div><span>Livraison</span><strong id="checkoutDeliveryFee">Gratuit</strong></div>
+                                <div class="is-grand"><span>Total à régler</span><strong id="checkoutTotal">0 GNF</strong></div>
+                            </div>
+                            <div class="checkout-pay-hint">
+                                Montant exact : <strong id="checkoutPayAmount">0 GNF</strong>
+                            </div>
+                            <button type="submit" class="btn-primary checkout-submit-btn" id="checkoutSubmitBtn">
+                                <i class="fas fa-check-circle" aria-hidden="true"></i> Confirmer la commande
+                            </button>
+                            <small class="checkout-safe-note"><i class="fas fa-shield-alt" aria-hidden="true"></i> Aucun code PIN ni numéro de carte bancaire n’est collecté.</small>
+                        </aside>
+                    </div>
+                </form>
+            </div>
+
+            <div id="checkoutConfirmView" class="checkout-confirm-view" hidden>
+                <div class="confirm-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div>
+                <h3>Commande enregistrée !</h3>
+                <p class="confirm-number-label">Votre numéro de commande :</p>
+                <div class="confirm-order-number" id="confirmOrderNumber">CMD-2026-0001</div>
+                <div class="confirm-meta-grid">
+                    <div><span>Total</span><strong id="confirmOrderTotal">—</strong></div>
+                    <div><span>Paiement</span><strong id="confirmOrderPayment">—</strong></div>
+                    <div><span>Livraison</span><strong id="confirmOrderDelivery">—</strong></div>
+                </div>
+                <p class="confirm-instructions" id="confirmOrderInstructions"></p>
+                <div class="confirm-actions">
+                    <button type="button" class="btn-secondary" id="confirmCopyOrderBtn"><i class="fas fa-copy" aria-hidden="true"></i> Copier le numéro</button>
+                    <button type="button" class="btn-primary" id="confirmTrackOrderBtn"><i class="fas fa-box-open" aria-hidden="true"></i> Suivre ma commande</button>
+                    <button type="button" class="btn-secondary" data-close-checkout>Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Suivi de commande -->
+    <div class="shop-modal-overlay" id="shopTrackModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
+        <div class="shop-modal-content shop-track-modal">
+            <button type="button" class="shop-modal-close" data-close-track aria-label="Fermer">&times;</button>
+            <h3 id="trackModalTitle"><i class="fas fa-box-open" aria-hidden="true"></i> Suivre ma commande</h3>
+            <p>Entrez votre numéro de commande et le numéro de téléphone utilisé lors de la validation.</p>
+            <form id="shopTrackForm" class="track-order-form">
+                <input type="text" id="trackOrderNumber" required placeholder="N° de commande (ex. CMD-2026-0001)">
+                <input type="tel" id="trackOrderPhone" required placeholder="Téléphone (ex. +224 620 00 00 00)">
+                <button type="submit" class="btn-primary"><i class="fas fa-search" aria-hidden="true"></i> Vérifier</button>
+            </form>
+            <p id="trackOrderStatus" class="track-order-status" role="status" aria-live="polite"></p>
+            <div id="trackOrderResult" class="track-order-result" hidden></div>
+        </div>
+    </div>
 
     <!-- Quick Access Bar au Pied de Page -->
     <!-- Quick Access Pre-Footer -->
@@ -372,5 +565,6 @@
     </footer>
 
     <script src="../js/script.js"></script>
+    <script src="../js/shop.js"></script>
 </body>
 </html>

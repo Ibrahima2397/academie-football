@@ -95,6 +95,7 @@
                 <!-- Onglets Admin -->
                 <a href="#" class="nav-tab-link" data-target="admin-inscriptions" id="tabAdminInscriptions"><i class="fas fa-user-check"></i> Inscriptions</a>
                 <a href="#" class="nav-tab-link" data-target="admin-payments" id="tabAdminPayments"><i class="fas fa-money-check-alt"></i> Paiements</a>
+                <a href="#" class="nav-tab-link" data-target="admin-shop" id="tabAdminShop"><i class="fas fa-store"></i> Boutique &amp; Commandes</a>
                 <a href="#" class="nav-tab-link" data-target="admin-messages" id="tabAdminMessages"><i class="fas fa-envelope-open-text"></i> Messages</a>
                 <a href="#" class="nav-tab-link" data-target="admin-management" id="tabAdminManagement"><i class="fas fa-cogs"></i> Gestion Club</a>
                 <a href="#" class="nav-tab-link" data-target="admin-roadmap" id="tabAdminRoadmap"><i class="fas fa-code-branch"></i> Développements</a>
@@ -367,6 +368,245 @@
                 </div>
             </section>
 
+            <!-- 7bis. Admin Boutique & Commandes -->
+            <section class="dashboard-section hidden" id="admin-shop">
+                <div class="section-title section-title--flex">
+                    <div>
+                        <h2><i class="fas fa-store"></i> Boutique &amp; Commandes</h2>
+                        <p>Gérez les produits, les prix en GNF, les stocks, les commandes clients, les paiements électroniques (Orange Money, MTN MoMo, PayCard) et les livraisons.</p>
+                    </div>
+                    <button type="button" class="btn-secondary" id="adminShopRefreshBtn"><i class="fas fa-sync-alt"></i> Actualiser</button>
+                </div>
+
+                <div class="shop-kpi-grid">
+                    <div class="shop-kpi-card">
+                        <span>Commandes</span>
+                        <strong id="shopKpiTotalOrders">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-warning">
+                        <span>Paiements à vérifier</span>
+                        <strong id="shopKpiPendingPayments">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-success">
+                        <span>Ventes confirmées</span>
+                        <strong id="shopKpiRevenue">0 GNF</strong>
+                    </div>
+                    <div class="shop-kpi-card">
+                        <span>À préparer / livrer</span>
+                        <strong id="shopKpiToDeliver">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-danger">
+                        <span>Alertes stock</span>
+                        <strong id="shopKpiLowStock">0 faibles / 0 ruptures</strong>
+                    </div>
+                </div>
+
+                <div class="shop-admin-subtabs" role="tablist">
+                    <button type="button" class="shop-subtab-btn active" data-shop-subtab="orders"><i class="fas fa-receipt"></i> Commandes &amp; Livraisons</button>
+                    <button type="button" class="shop-subtab-btn" data-shop-subtab="products"><i class="fas fa-boxes"></i> Produits, Prix &amp; Stocks</button>
+                </div>
+
+                <!-- Sous-onglet Commandes -->
+                <div id="adminShopOrdersPanel">
+                    <div class="dashboard-card">
+                        <div class="shop-admin-toolbar">
+                            <input type="text" id="adminOrderSearch" placeholder="Rechercher N° commande, client, téléphone ou référence…">
+                            <select id="adminOrderPaymentFilter" aria-label="Filtrer par statut de paiement">
+                                <option value="all">Tous paiements</option>
+                                <option value="en_verification">À vérifier</option>
+                                <option value="en_attente">En attente</option>
+                                <option value="paye">Payé</option>
+                                <option value="refuse">Refusé</option>
+                                <option value="rembourse">Remboursé</option>
+                            </select>
+                            <select id="adminOrderDeliveryFilter" aria-label="Filtrer par statut de livraison">
+                                <option value="all">Toutes livraisons</option>
+                                <option value="en_preparation">En préparation</option>
+                                <option value="prete_retrait">Prête retrait</option>
+                                <option value="en_livraison">En livraison</option>
+                                <option value="livree">Livrée</option>
+                                <option value="annulee">Annulée</option>
+                            </select>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>N° / Date</th>
+                                        <th>Client</th>
+                                        <th>Articles</th>
+                                        <th>Paiement</th>
+                                        <th>Livraison</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminShopOrdersBody">
+                                    <tr><td colspan="7" class="text-center">Chargement des commandes…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card shop-admin-edit-card" id="adminOrderEditCard" hidden>
+                        <div class="edit-card-header">
+                            <h3 id="adminEditOrderTitle">Détails de la commande</h3>
+                            <button type="button" class="btn-secondary btn-sm" id="adminOrderEditCancelBtn">Fermer</button>
+                        </div>
+                        <p class="edit-card-meta" id="adminEditOrderMeta"></p>
+                        <p class="edit-card-meta" id="adminEditOrderPayInfo"></p>
+                        <p class="edit-card-meta" id="adminEditOrderGps"></p>
+                        <ul class="admin-order-items-list" id="adminEditOrderItems"></ul>
+                        <p class="admin-order-total-line" id="adminEditOrderTotal"></p>
+                        <form id="adminOrderEditForm" class="dashboard-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="adminEditOrderPaymentStatus">Statut du paiement</label>
+                                    <select id="adminEditOrderPaymentStatus">
+                                        <option value="en_attente">En attente</option>
+                                        <option value="en_verification">En vérification</option>
+                                        <option value="paye">Payé / Confirmé</option>
+                                        <option value="refuse">Refusé</option>
+                                        <option value="rembourse">Remboursé</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminEditOrderDeliveryStatus">Statut de livraison</label>
+                                    <select id="adminEditOrderDeliveryStatus">
+                                        <option value="en_preparation">En préparation</option>
+                                        <option value="prete_retrait">Prête pour retrait</option>
+                                        <option value="en_livraison">En cours de livraison</option>
+                                        <option value="livree">Livrée / Retirée</option>
+                                        <option value="annulee">Annulée</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminEditOrderStatus">Statut global</label>
+                                    <select id="adminEditOrderStatus">
+                                        <option value="nouvelle">Nouvelle</option>
+                                        <option value="confirmee">Confirmée</option>
+                                        <option value="expediee">Expédiée / Prête</option>
+                                        <option value="terminee">Terminée</option>
+                                        <option value="annulee">Annulée (réintègre le stock)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="adminEditOrderNotes">Notes administrateur</label>
+                                    <textarea id="adminEditOrderNotes" rows="2" maxlength="1000" placeholder="Ex. Paiement Orange Money vérifié par téléphone."></textarea>
+                                </div>
+                            </div>
+                            <div class="director-admin-form-actions">
+                                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Mettre à jour la commande</button>
+                                <span id="adminOrderEditFeedback" role="status"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sous-onglet Produits -->
+                <div id="adminShopProductsPanel" hidden>
+                    <div class="dashboard-card">
+                        <div class="shop-admin-toolbar">
+                            <input type="text" id="adminProductSearch" placeholder="Rechercher un produit ou une marque…">
+                            <select id="adminProductCategoryFilter" aria-label="Filtrer par catégorie">
+                                <option value="all">Toutes catégories</option>
+                                <option value="equipements-joueur">Tenues &amp; Crampons</option>
+                                <option value="gardien">Gardien</option>
+                                <option value="ballons">Ballons</option>
+                                <option value="entrainement">Entraînement</option>
+                                <option value="terrain">Terrain</option>
+                                <option value="accessoires">Accessoires</option>
+                            </select>
+                            <select id="adminProductStockFilter" aria-label="Filtrer par stock">
+                                <option value="all">Tous les stocks</option>
+                                <option value="low">Stock faible (1 à 5)</option>
+                                <option value="out">En rupture (0)</option>
+                            </select>
+                            <button type="button" class="btn-primary" id="adminNewProductBtn"><i class="fas fa-plus"></i> Nouveau produit</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Catégorie</th>
+                                        <th>Prix (GNF)</th>
+                                        <th>Stock</th>
+                                        <th>Visibilité</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminShopProductsBody">
+                                    <tr><td colspan="6" class="text-center">Chargement des produits…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card shop-admin-edit-card" id="adminProductFormCard" hidden>
+                        <div class="edit-card-header">
+                            <h3 id="adminProductFormTitle">Ajouter un nouveau produit</h3>
+                            <button type="button" class="btn-secondary btn-sm" id="adminProductCancelBtn">Fermer</button>
+                        </div>
+                        <form id="adminProductForm" class="dashboard-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="adminProdName">Nom du produit *</label>
+                                    <input type="text" id="adminProdName" required maxlength="160">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdBrand">Marque</label>
+                                    <input type="text" id="adminProdBrand" maxlength="80">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdCategory">Catégorie *</label>
+                                    <select id="adminProdCategory" required>
+                                        <option value="equipements-joueur">Tenues &amp; Crampons</option>
+                                        <option value="gardien">Gardien</option>
+                                        <option value="ballons">Ballons</option>
+                                        <option value="entrainement">Entraînement</option>
+                                        <option value="terrain">Terrain</option>
+                                        <option value="accessoires">Accessoires</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdPrice">Prix (GNF) *</label>
+                                    <input type="number" id="adminProdPrice" required min="0" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdStock">Stock disponible *</label>
+                                    <input type="number" id="adminProdStock" required min="0" max="100000" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdSizes">Tailles (séparées par des virgules)</label>
+                                    <input type="text" id="adminProdSizes" placeholder="Ex. S, M, L, XL">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdImage">URL de l’image</label>
+                                    <input type="url" id="adminProdImage" maxlength="500" placeholder="https://...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminProdBadge">Badge (optionnel)</label>
+                                    <input type="text" id="adminProdBadge" maxlength="40" placeholder="Ex. OFFICIEL 2026">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="adminProdDesc">Description</label>
+                                    <textarea id="adminProdDesc" rows="2" maxlength="500"></textarea>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label class="checkbox-inline"><input type="checkbox" id="adminProdActive" checked> Visible dans la boutique publique</label>
+                                </div>
+                            </div>
+                            <div class="director-admin-form-actions">
+                                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Enregistrer le produit</button>
+                                <button type="button" class="btn-secondary btn-danger-outline" id="adminProductDeleteBtn" hidden><i class="fas fa-trash-alt"></i> Supprimer / Archiver</button>
+                                <span id="adminProductFormStatus" role="status"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
             <!-- 7. Admin Messages -->
             <section class="dashboard-section hidden" id="admin-messages">
                 <div class="section-title">
@@ -569,9 +809,9 @@
                     <article class="roadmap-card">
                         <div class="roadmap-card-heading">
                             <h3><i class="fas fa-store" aria-hidden="true"></i> Boutique et commandes</h3>
-                            <span class="roadmap-status">À développer</span>
+                            <span class="roadmap-status is-done">Disponible</span>
                         </div>
-                        <p>Donner à l’administrateur les outils pour gérer réellement le catalogue et les commandes.</p>
+                        <p>Gérez dès maintenant le catalogue, les prix, les stocks, les commandes et les paiements électroniques depuis l’onglet <strong>Boutique &amp; Commandes</strong>.</p>
                         <ul>
                             <li>Gérer les produits, les prix et les stocks</li>
                             <li>Consulter les commandes et leur mode de livraison</li>
@@ -601,6 +841,7 @@
     <script src="../js/directors-admin.js"></script>
     <script src="../js/teams-admin.js"></script>
     <script src="../js/settings-admin.js"></script>
+    <script src="../js/shop-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -636,6 +877,7 @@
             window.initDirectorManagement(user.role);
             window.initTeamPhotoManagement(user.role);
             window.initClubSettingsManagement(user.role);
+            window.initShopManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');
@@ -899,6 +1141,7 @@
             if (role === 'admin') {
                 document.getElementById('tabAdminInscriptions').style.display = 'block';
                 document.getElementById('tabAdminPayments').style.display = 'block';
+                document.getElementById('tabAdminShop').style.display = 'block';
                 document.getElementById('tabAdminMessages').style.display = 'block';
                 document.getElementById('tabAdminManagement').style.display = 'block';
                 document.getElementById('tabAdminRoadmap').style.display = 'block';

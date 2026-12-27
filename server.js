@@ -8,6 +8,7 @@ const multer = require('multer');
 const path = require('path');
 const { runMigrations } = require('./migrations');
 const { startBackupScheduler } = require('./lib/backups');
+const { registerShopOrderRoutes } = require('./lib/shop-orders');
 const {
     configureSecurity,
     loginLimiter,
@@ -193,12 +194,14 @@ const db = new sqlite3.Database(databasePath, (err) => {
                 brand TEXT NOT NULL DEFAULT '',
                 category TEXT NOT NULL,
                 price_gnf INTEGER NOT NULL CHECK(price_gnf >= 0),
+                stock_quantity INTEGER NOT NULL DEFAULT 25 CHECK(stock_quantity >= 0),
                 image_url TEXT NOT NULL DEFAULT '',
                 badge TEXT NOT NULL DEFAULT '',
                 badge_style TEXT NOT NULL DEFAULT '',
                 sizes TEXT NOT NULL DEFAULT '[]',
                 sort_order INTEGER NOT NULL DEFAULT 0,
-                is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1))
+                is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)),
+                updated_at DATETIME
             )`, (createProductsError) => {
                 if (createProductsError) {
                     console.error('Impossible de préparer le catalogue:', createProductsError.message);
@@ -1111,6 +1114,23 @@ function isPublicHttpUrl(value) {
     }
 }
 
+function parseStockQuantity(value) {
+    if (value === undefined || value === null || value === '') return null;
+    const numeric = typeof value === 'number' ? value : Number(value);
+    if (!Number.isSafeInteger(numeric) || numeric < 0 || numeric > 100000) return null;
+    return numeric;
+}
+
+function normalizeSizesInput(value) {
+    const rawList = Array.isArray(value)
+        ? value
+        : (typeof value === 'string' ? value.split(',') : []);
+    return rawList
+        .map((item) => String(item || '').trim())
+        .filter((item) => item.length > 0 && item.length <= 20 && !/[<>]/.test(item))
+        .slice(0, 12);
+}
+
 function presentProduct(row, includeActive) {
     let sizes = [];
     try {
@@ -1126,6 +1146,7 @@ function presentProduct(row, includeActive) {
         brand: row.brand || '',
         category: row.category,
         price_gnf: row.price_gnf,
+        stock_quantity: Number.isSafeInteger(Number(row.stock_quantity)) ? Number(row.stock_quantity) : 0,
         currency: 'GNF',
         image_url: row.image_url || '',
         badge: row.badge || '',
@@ -1173,17 +1194,26 @@ app.post('/api/admin/products', isAdmin, (req, res) => {
     const brand = typeof req.body.brand === 'string' ? req.body.brand.trim() : '';
     const category = req.body.category;
     const price = parseGnfAmount(req.body.price_gnf);
+    const stockQuantity = Object.prototype.hasOwnProperty.call(req.body, 'stock_quantity')
+        ? parseStockQuantity(req.body.stock_quantity)
+        : 25;
     const imageUrl = typeof req.body.image_url === 'string' ? req.body.image_url.trim() : '';
+    const badge = typeof req.body.badge === 'string' ? req.body.badge.trim().slice(0, 40) : '';
+    const badgeStyle = typeof req.body.badge_style === 'string' && productBadgeStyles.has(req.body.badge_style)
+        ? req.body.badge_style
+        : '';
+    const sizes = normalizeSizesInput(req.body.sizes);
     if (!name || name.length > 160) return res.status(400).json({ message: 'Indiquez le nom de l’article.' });
     if (description.length > 500) return res.status(400).json({ message: 'La description est trop longue.' });
     if (brand.length > 80) return res.status(400).json({ message: 'La marque est trop longue.' });
     if (!productCategories.includes(category)) return res.status(400).json({ message: 'Choisissez une catégorie du catalogue.' });
     if (price === null) return res.status(400).json({ message: 'Indiquez un prix entier en francs guinéens.' });
+    if (stockQuantity === null) return res.status(400).json({ message: 'Indiquez un stock entier entre 0 et 100 000.' });
     if (!isPublicHttpUrl(imageUrl) || imageUrl.length > 500) return res.status(400).json({ message: 'L’adresse de l’image est invalide.' });
 
-    db.run(`INSERT INTO products (name, description, brand, category, price_gnf, image_url, sort_order)
-            VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products))`,
-        [name, description, brand, category, price, imageUrl], function(err) {
+    db.run(`INSERT INTO products (name, description, brand, category, price_gnf, stock_quantity, image_url, badge, badge_style, sizes, sort_order, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products), CURRENT_TIMESTAMP)`,
+        [name, description, brand, category, price, stockQuantity, imageUrl, badge, badgeStyle, JSON.stringify(sizes)], function(err) {
             if (err) return res.status(500).json({ message: 'Impossible d’ajouter cet article.' });
             res.status(201).json({ message: 'Article ajouté au catalogue.', productId: this.lastID });
         });
@@ -1201,6 +1231,12 @@ app.put('/api/admin/products/:id', isAdmin, (req, res) => {
         fields.push('price_gnf = ?');
         values.push(price);
     }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'stock_quantity')) {
+        const stockQuantity = parseStockQuantity(req.body.stock_quantity);
+        if (stockQuantity === null) return res.status(400).json({ message: 'Indiquez un stock entier entre 0 et 100 000.' });
+        fields.push('stock_quantity = ?');
+        values.push(stockQuantity);
+    }
     if (Object.prototype.hasOwnProperty.call(req.body, 'is_active')) {
         if (typeof req.body.is_active !== 'boolean') return res.status(400).json({ message: 'Indiquez si l’article est visible.' });
         fields.push('is_active = ?');
@@ -1212,6 +1248,40 @@ app.put('/api/admin/products/:id', isAdmin, (req, res) => {
         fields.push('name = ?');
         values.push(name);
     }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'brand')) {
+        const brand = typeof req.body.brand === 'string' ? req.body.brand.trim() : '';
+        if (brand.length > 80) return res.status(400).json({ message: 'La marque est trop longue.' });
+        fields.push('brand = ?');
+        values.push(brand);
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'description')) {
+        const description = typeof req.body.description === 'string' ? req.body.description.trim() : '';
+        if (description.length > 500) return res.status(400).json({ message: 'La description est trop longue.' });
+        fields.push('description = ?');
+        values.push(description);
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'image_url')) {
+        const imageUrl = typeof req.body.image_url === 'string' ? req.body.image_url.trim() : '';
+        if (!isPublicHttpUrl(imageUrl) || imageUrl.length > 500) return res.status(400).json({ message: 'L’adresse de l’image est invalide.' });
+        fields.push('image_url = ?');
+        values.push(imageUrl);
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'badge')) {
+        const badge = typeof req.body.badge === 'string' ? req.body.badge.trim().slice(0, 40) : '';
+        fields.push('badge = ?');
+        values.push(badge);
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'badge_style')) {
+        const badgeStyle = typeof req.body.badge_style === 'string' && productBadgeStyles.has(req.body.badge_style)
+            ? req.body.badge_style
+            : '';
+        fields.push('badge_style = ?');
+        values.push(badgeStyle);
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'sizes')) {
+        fields.push('sizes = ?');
+        values.push(JSON.stringify(normalizeSizesInput(req.body.sizes)));
+    }
     if (Object.prototype.hasOwnProperty.call(req.body, 'category')) {
         if (!productCategories.includes(req.body.category)) return res.status(400).json({ message: 'Choisissez une catégorie du catalogue.' });
         fields.push('category = ?');
@@ -1219,6 +1289,7 @@ app.put('/api/admin/products/:id', isAdmin, (req, res) => {
     }
     if (!fields.length) return res.status(400).json({ message: 'Aucune modification à enregistrer.' });
 
+    fields.push('updated_at = CURRENT_TIMESTAMP');
     values.push(productId);
     db.run(`UPDATE products SET ${fields.join(', ')} WHERE id = ?`, values, function(err) {
         if (err) return res.status(500).json({ message: 'Impossible de modifier cet article.' });
@@ -1226,6 +1297,31 @@ app.put('/api/admin/products/:id', isAdmin, (req, res) => {
         res.json({ message: 'Article mis à jour.' });
     });
 });
+
+app.delete('/api/admin/products/:id', isAdmin, (req, res) => {
+    const productId = Number(req.params.id);
+    if (!Number.isSafeInteger(productId) || productId < 1) {
+        return res.status(400).json({ message: 'Identifiant d’article invalide.' });
+    }
+    db.get('SELECT COUNT(*) AS count FROM shop_order_items WHERE product_id = ?', [productId], (err, row) => {
+        if (err) return res.status(500).json({ message: 'Impossible de vérifier les commandes liées.' });
+        if (row && row.count > 0) {
+            db.run('UPDATE products SET is_active = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [productId], function(archiveErr) {
+                if (archiveErr) return res.status(500).json({ message: 'Impossible de masquer cet article.' });
+                if (this.changes === 0) return res.status(404).json({ message: 'Article introuvable.' });
+                res.json({ message: 'Article archivé (déjà présent dans des commandes).', archived: true });
+            });
+            return;
+        }
+        db.run('DELETE FROM products WHERE id = ?', [productId], function(deleteErr) {
+            if (deleteErr) return res.status(500).json({ message: 'Impossible de supprimer cet article.' });
+            if (this.changes === 0) return res.status(404).json({ message: 'Article introuvable.' });
+            res.json({ message: 'Article supprimé du catalogue.', deleted: true });
+        });
+    });
+});
+
+registerShopOrderRoutes(app, { db, isAdmin, requireAuthenticated, publicWriteLimiter });
 
 app.put('/api/admin/categories/:id', isAdmin, (req, res) => {
     const categoryId = Number(req.params.id);
