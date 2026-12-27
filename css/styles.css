@@ -5402,24 +5402,6 @@ body {
     max-width: 78px;
 }
 
-.footer-logo {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.footer-logo.has-dynamic-stars {
-    position: relative;
-}
-
-.footer-logo > .club-trophy-stars--footer {
-    position: absolute;
-    top: -0.78rem;
-    left: 0;
-    width: 60px;
-    font-size: 0.7rem;
-}
-
 .auth-logo-wrap {
     display: inline-flex;
     flex-direction: column;
@@ -5453,12 +5435,6 @@ body {
 @media (max-width: 768px) {
     .navbar .logo a > .club-trophy-stars--nav {
         font-size: 0.7rem;
-    }
-
-    .footer-logo > .club-trophy-stars--footer {
-        top: -0.6rem;
-        width: 60px;
-        font-size: 0.65rem;
     }
 }
 
@@ -5924,5 +5900,539 @@ body {
 @media (max-width: 680px) {
     .trophy-admin-layout {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Pied de page professionnel Académie FADY Football ===== */
+.footer {
+    position: relative;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(30, 58, 138, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.1) 0%, transparent 40%),
+        linear-gradient(180deg, #0b1936 0%, #071022 100%);
+    color: #e2e8f0;
+    padding: 0 0 1.75rem;
+    margin-top: 4rem;
+    border-top: 3px solid var(--accent-color);
+    overflow: hidden;
+}
+
+.footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    pointer-events: none;
+}
+
+.footer .container {
+    position: relative;
+    z-index: 1;
+    display: block;
+    text-align: left;
+}
+
+/* Bandeau d'appel à l'action en haut du pied de page */
+.footer-cta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding: 1.35rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-cta-copy {
+    min-width: 0;
+}
+
+.footer-cta-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+    margin-bottom: 0.35rem;
+}
+
+.footer-cta-copy h3 {
+    color: var(--white);
+    font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.footer-cta-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.footer-btn-primary,
+.footer-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.72rem 1.35rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.footer-btn-primary {
+    background: var(--accent-color);
+    color: #0f172a;
+    border: 1.5px solid var(--accent-color);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+}
+
+.footer-btn-primary:hover {
+    background: #fbbf24;
+    border-color: #fbbf24;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(245, 158, 11, 0.35);
+}
+
+.footer-btn-secondary {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--white);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+}
+
+.footer-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Grille 4 colonnes */
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 1.45fr) minmax(0, 0.9fr) minmax(0, 0.95fr) minmax(220px, 1.15fr);
+    gap: 2rem clamp(1.75rem, 3.5vw, 3rem);
+    margin-bottom: 2rem;
+    align-items: start;
+}
+
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+/* Lockup horizontal pro : étoiles parfaitement centrées au-dessus de l'écusson */
+.footer-brand .footer-logo,
+.footer-logo.has-dynamic-stars {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: max-content minmax(0, max-content);
+    grid-template-rows: auto auto;
+    column-gap: 1rem;
+    row-gap: 4px;
+    align-items: center;
+    text-decoration: none;
+    margin: 0 0 1.25rem;
+}
+
+.footer-logo::before {
+    content: none !important;
+}
+
+.footer-logo > .club-trophy-stars--footer {
+    position: static;
+    top: auto;
+    left: auto;
+    width: auto;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: end;
+    font-size: 0.78rem;
+    gap: 0.16rem;
+    max-width: 78px;
+}
+
+.footer-brand .footer-logo > .logo-img,
+.footer-logo > .logo-img {
+    grid-column: 1;
+    grid-row: 2;
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    object-position: center 48%;
+    border-radius: 50%;
+    border: 3px solid var(--accent-color);
+    background: var(--white);
+    padding: 0;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    transition: transform 0.25s ease;
+}
+
+.footer-brand .footer-logo:hover > .logo-img {
+    transform: scale(1.06);
+}
+
+.footer-brand .footer-logo > .logo-text,
+.footer-logo > .logo-text {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.05;
+    gap: 4px;
+}
+
+.footer-brand .logo-main {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.02em;
+}
+
+.footer-brand .logo-sub {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.footer-logo-origin {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #94a3b8;
+    letter-spacing: 0.03em;
+    margin-top: 2px;
+}
+
+.footer-brand p {
+    color: #cbd5e1;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    margin: 0 0 1.4rem;
+    max-width: 340px;
+}
+
+/* Réseaux sociaux */
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.footer-socials .social-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.footer-socials .social-link i {
+    font-size: 1rem;
+}
+
+.footer-socials .social-link:hover,
+.footer-socials .social-link:focus-visible {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #0f172a;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.28);
+    outline: none;
+}
+
+/* Colonnes de navigation */
+.footer-column {
+    min-width: 0;
+}
+
+.footer-column h4 {
+    color: var(--white);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.7rem;
+    position: relative;
+}
+
+.footer-column h4::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 30px;
+    height: 2.5px;
+    background: var(--accent-color);
+    border-radius: 999px;
+}
+
+.footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-links a i {
+    font-size: 0.62rem;
+    color: var(--accent-color);
+    opacity: 0.85;
+    transition: transform 0.2s ease;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+    color: var(--white);
+    transform: translateX(4px);
+    outline: none;
+}
+
+.footer-links a:hover i {
+    transform: translateX(2px);
+}
+
+/* Colonne contact */
+.footer-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.footer-contact-info .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+
+.footer-contact-info .contact-icon-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    color: var(--accent-color) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.footer-contact-info .contact-icon-badge i {
+    font-size: 0.86rem;
+    margin: 0;
+    color: var(--accent-color) !important;
+}
+
+.footer-contact-info .contact-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.footer-contact-info .contact-item strong {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+}
+
+.footer-contact-info .contact-item > div span,
+.footer-contact-info .contact-item > div a {
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.footer-contact-info .contact-item a:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+/* Barre légale inférieure */
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+}
+
+.footer-bottom p {
+    color: #94a3b8;
+    font-size: 0.87rem;
+    margin: 0;
+}
+
+.footer-bottom p strong {
+    color: #e2e8f0;
+    font-weight: 700;
+}
+
+.footer-legal {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    flex-wrap: wrap;
+}
+
+.footer-legal a {
+    color: #94a3b8;
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.footer-legal a:hover {
+    color: var(--white);
+}
+
+.footer-legal a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 0;
+    height: 1px;
+    background: var(--accent-color);
+    transition: width 0.2s ease;
+}
+
+.footer-legal a:hover::after {
+    width: 100%;
+}
+
+/* Responsive tablette */
+@media (max-width: 1024px) {
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.25rem 2.5rem;
+    }
+
+    .footer-cta-strip {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Responsive mobile */
+@media (max-width: 640px) {
+    .footer {
+        margin-top: 3rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .footer-cta-strip {
+        padding: 1.6rem 0;
+        margin-bottom: 2rem;
+        text-align: center;
+        align-items: center;
+    }
+
+    .footer-cta-actions {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        text-align: left;
+    }
+
+    .footer-brand {
+        align-items: center;
+        text-align: center;
+    }
+
+    .footer-brand .footer-logo,
+    .footer-logo.has-dynamic-stars {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .footer-brand p {
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .footer-socials {
+        justify-content: center;
+    }
+
+    .footer-column h4 {
+        text-align: left;
+    }
+
+    .footer-column h4::after {
+        left: 0;
+        transform: none;
+    }
+
+    .footer-links a {
+        justify-content: flex-start;
+    }
+
+    .footer-contact-info .contact-item {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.9rem;
+    }
+
+    .footer-legal {
+        justify-content: center;
     }
 }
