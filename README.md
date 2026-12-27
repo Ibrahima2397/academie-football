@@ -13,8 +13,8 @@ Plateforme web complète pour l’**Académie FADY Football** (Labé, Guinée) :
   - Moyens de paiement électroniques adaptés à la Guinée : **Orange Money Guinée**, **MTN Mobile Money (MoMo)**, **PayCard Guinée**, **Carte bancaire (Visa/Mastercard via lien sécurisé)**, **Virement bancaire** et **Espèces (GNF)** — *aucun code PIN, CVV ni numéro de carte bancaire n’est collecté sur le site*.
   - Console administrateur **Boutique & Commandes** : KPIs, ajout/modification/masquage/suppression (ou archivage), ajustement rapide du stock, **téléversement/suppression de photos produits** (`uploads/products/`), suivi des paiements et livraisons, et réintégration automatique du stock sur annulation.
 - **Actualités & calendrier des matchs** :
-  - Publication, édition et suppression d’actualités et de matchs (score, statut `Programmé` / `Terminé` / `Reporté`) depuis **Mon espace → Actualités & Matchs**.
-  - Recherche dynamique (`?q=...`) et filtre par catégorie sur `html/actualites.html`, et affichage des 3 dernières annonces sur la page d’accueil.
+  - Flux éditorial complet (**Brouillon → Prévisualisation → Publication → Archivage / Restauration**), article **À la une**, téléversement d’image vérifié (`uploads/news/`), catégorie, auteur, date et gestion du calendrier des matchs (score, statut `Programmé` / `Terminé` / `Reporté`) depuis **Mon espace → Actualités & Matchs**.
+  - Recherche dynamique (`?q=...`), bandeau À la une et filtre par catégorie sur `html/actualites.html`, et affichage des 3 dernières annonces sur la page d’accueil.
 - **Abonnements & notifications (style grand club)** :
   - Bandeau d’abonnement avec choix de thématiques (`Actualités`, `Matchs`, `Détections`, `Boutique`) et consentement explicite sur l’accueil, Actualités et Boutique.
   - Page dédiée **Centre d’abonnements & alertes** (`html/abonnements.html`) permettant de gérer ses préférences par jeton ou de se désabonner immédiatement en un clic.
@@ -49,7 +49,7 @@ Academie/
 │   ├── shop-orders.js            # Routes commandes, stocks & paiements Guinée
 │   ├── news.js                   # Routes actualités & calendrier des matchs
 │   └── subscriptions.js          # Routes abonnements, préférences & notifications
-├── migrations/                   # 13 migrations SQLite versionnées & transactionnelles
+├── migrations/                   # 14 migrations SQLite versionnées & transactionnelles
 ├── data/catalog-seed.json        # Données initiales des 60 produits
 ├── html/                         # Pages secondaires & dashboard
 ├── images/                       # Logo, visuels généraux, SVG dirigeants & 60 produits

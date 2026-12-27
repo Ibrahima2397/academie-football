@@ -11,6 +11,7 @@ const galleryDirectory = path.join(temporaryDirectory, 'gallery');
 const directorDirectory = path.join(temporaryDirectory, 'directors');
 const coachDirectory = path.join(temporaryDirectory, 'coaches');
 const productDirectory = path.join(temporaryDirectory, 'products');
+const newsDirectory = path.join(temporaryDirectory, 'news');
 
 process.env.NODE_ENV = 'test';
 process.env.ACADEMIE_DB_PATH = databasePath;
@@ -18,6 +19,7 @@ process.env.GALLERY_UPLOAD_DIR = galleryDirectory;
 process.env.DIRECTOR_UPLOAD_DIR = directorDirectory;
 process.env.COACH_UPLOAD_DIR = coachDirectory;
 process.env.PRODUCT_UPLOAD_DIR = productDirectory;
+process.env.NEWS_UPLOAD_DIR = newsDirectory;
 process.env.ADMIN_BOOTSTRAP_PASSWORD = 'ProfessionalTest123!';
 
 const { app, db, databaseReady, closeDatabase } = require('../server');
@@ -743,16 +745,50 @@ test('gère la publication des actualités, la recherche et le calendrier des ma
         .send({
             title: 'Tournoi Régional de Labé 2026',
             category: 'Matchs',
+            author_name: 'Direction Sportive',
             summary: 'Nos jeunes U13-U15 participent au grand tournoi de Labé.',
             content: 'Rendez-vous au Grand Stade Régional de Labé dès 8h30.',
             published_at: '2026-12-27',
-            is_published: true
+            status: 'brouillon',
+            is_featured: true
         });
     assert.equal(createdNews.status, 201);
+    assert.equal(createdNews.body.status, 'brouillon');
+
+    // Un brouillon ne doit pas être visible publiquement
+    const draftHidden = await request.get('/api/news').query({ q: 'Labé' });
+    assert.equal(draftHidden.status, 200);
+    assert.ok(!draftHidden.body.some((a) => a.id === createdNews.body.id));
+
+    // Publication + upload image vérifiée
+    const pubRes = await request
+        .put(`/api/admin/news/${createdNews.body.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'publie' });
+    assert.equal(pubRes.status, 200);
+
+    const imgUpload = await request
+        .post(`/api/admin/news/${createdNews.body.id}/image`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('image', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), {
+            filename: 'tournoi.png',
+            contentType: 'image/png'
+        });
+    assert.equal(imgUpload.status, 200);
+    assert.match(imgUpload.body.image_url, /^\/uploads\/news\/[a-f0-9]{36}\.png$/);
 
     const searched = await request.get('/api/news').query({ q: 'Labé' });
     assert.equal(searched.status, 200);
-    assert.ok(searched.body.some((a) => a.id === createdNews.body.id));
+    assert.ok(searched.body.some((a) => a.id === createdNews.body.id && a.is_featured === true));
+
+    // Archivage -> disparaît immédiatement du site public
+    const archived = await request
+        .post(`/api/admin/news/${createdNews.body.id}/archive`)
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(archived.status, 200);
+
+    const afterArchive = await request.get('/api/news').query({ q: 'Labé' });
+    assert.ok(!afterArchive.body.some((a) => a.id === createdNews.body.id));
 
     const miss = await request.get('/api/news').query({ q: 'inexistant-xyz' });
     assert.equal(miss.status, 200);

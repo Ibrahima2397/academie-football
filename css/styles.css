@@ -8233,3 +8233,92 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Éditorial Actualités : À la une, statuts & modale de prévisualisation ===== */
+.news-badges-overlay {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.news-badges-overlay .news-category-badge {
+    position: static;
+}
+
+.news-featured-badge {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: #0f172a;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.news-meta-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.85rem;
+}
+
+.news-card-author {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.news-public-card.is-spotlight {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(280px, 1.15fr) minmax(0, 1fr);
+}
+
+.news-public-card.is-spotlight .news-public-card-media {
+    height: 100%;
+    min-height: 290px;
+}
+
+.news-public-card.is-spotlight .news-public-card-body {
+    padding: 2rem;
+    justify-content: center;
+}
+
+.news-public-card.is-spotlight .news-public-card-body h3 {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+}
+
+.order-status-pill.is-news-publie { background: #dcfce7; color: #166534; }
+.order-status-pill.is-news-brouillon { background: #fef3c7; color: #92400e; }
+.order-status-pill.is-news-archive { background: #e2e8f0; color: #475569; }
+
+.news-preview-modal {
+    max-width: 720px !important;
+    width: min(720px, 95vw) !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px !important;
+}
+
+.news-preview-media {
+    height: 260px !important;
+}
+
+.news-preview-summary {
+    font-weight: 600;
+    color: #1e293b !important;
+    font-size: 1rem !important;
+}
+
+@media (max-width: 820px) {
+    .news-public-card.is-spotlight {
+        grid-template-columns: 1fr;
+    }
+
+    .news-public-card.is-spotlight .news-public-card-media {
+        min-height: 210px;
+    }
+}

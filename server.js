@@ -28,6 +28,7 @@ const galleryUploadDirectory = process.env.GALLERY_UPLOAD_DIR || path.join(__dir
 const directorUploadDirectory = process.env.DIRECTOR_UPLOAD_DIR || path.join(__dirname, 'uploads', 'directors');
 const coachUploadDirectory = process.env.COACH_UPLOAD_DIR || path.join(__dirname, 'uploads', 'coaches');
 const productUploadDirectory = process.env.PRODUCT_UPLOAD_DIR || path.join(__dirname, 'uploads', 'products');
+const newsUploadDirectory = process.env.NEWS_UPLOAD_DIR || path.join(__dirname, 'uploads', 'news');
 const catalogSeed = require('./data/catalog-seed.json');
 const productCategories = ['equipements-joueur', 'gardien', 'ballons', 'entrainement', 'terrain', 'accessoires'];
 const productBadgeStyles = new Set(['', 'bestseller', 'official', 'pro']);
@@ -54,6 +55,7 @@ fs.mkdirSync(galleryUploadDirectory, { recursive: true });
 fs.mkdirSync(directorUploadDirectory, { recursive: true });
 fs.mkdirSync(coachUploadDirectory, { recursive: true });
 fs.mkdirSync(productUploadDirectory, { recursive: true });
+fs.mkdirSync(newsUploadDirectory, { recursive: true });
 
 // Middleware
 configureSecurity(app);
@@ -67,6 +69,7 @@ app.use('/html', express.static(path.join(__dirname, 'html'), { index: false }))
 app.use('/uploads/directors', express.static(directorUploadDirectory, { index: false }));
 app.use('/uploads/coaches', express.static(coachUploadDirectory, { index: false }));
 app.use('/uploads/products', express.static(productUploadDirectory, { index: false }));
+app.use('/uploads/news', express.static(newsUploadDirectory, { index: false }));
 app.get(['/', '/index.html'], (req, res, next) => {
     res.sendFile(path.join(__dirname, 'index.html'), (err) => {
         if (err) next(err);
@@ -1331,6 +1334,103 @@ app.delete('/api/admin/products/:id', isAdmin, (req, res) => {
 
 registerShopOrderRoutes(app, { db, isAdmin, requireAuthenticated, publicWriteLimiter });
 registerNewsAndMatchRoutes(app, { db, isAdmin });
+
+// Upload et suppression de l'image d'une actualité (réservé à l'administrateur)
+const newsImageUpload = multer({
+    storage: multer.diskStorage({
+        destination: newsUploadDirectory,
+        filename(req, file, callback) {
+            const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' }[file.mimetype];
+            callback(null, `${crypto.randomBytes(18).toString('hex')}${ext}`);
+        }
+    }),
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    fileFilter(req, file, callback) {
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
+            return callback(new Error('Formats acceptés : JPG, PNG ou WebP.'));
+        }
+        callback(null, true);
+    }
+});
+
+function removeNewsImageFile(file) {
+    if (file?.path) {
+        fs.unlink(file.path, (error) => {
+            if (error && error.code !== 'ENOENT') console.error('Suppression temporaire image actualité:', error.message);
+        });
+    }
+}
+
+function removeStoredNewsImage(imageUrl) {
+    const prefix = '/uploads/news/';
+    if (typeof imageUrl !== 'string' || !imageUrl.startsWith(prefix)) return;
+    const filename = imageUrl.slice(prefix.length);
+    if (!/^[a-f0-9]{36}\.(jpg|png|webp)$/.test(filename)) return;
+    fs.unlink(path.join(newsUploadDirectory, filename), (error) => {
+        if (error && error.code !== 'ENOENT') console.error('Suppression ancienne image actualité:', error.message);
+    });
+}
+
+function handleNewsImageUpload(req, res, next) {
+    newsImageUpload.single('image')(req, res, (error) => {
+        if (error) {
+            const message = error.code === 'LIMIT_FILE_SIZE'
+                ? 'L’image ne doit pas dépasser 5 Mo.'
+                : error.message || 'Le fichier image est invalide.';
+            return res.status(400).json({ message });
+        }
+        next();
+    });
+}
+
+app.post('/api/admin/news/:id/image', isAdmin, handleNewsImageUpload, (req, res) => {
+    const newsId = Number(req.params.id);
+    const file = req.file;
+    if (!Number.isSafeInteger(newsId) || newsId < 1) {
+        removeNewsImageFile(file);
+        return res.status(400).json({ message: 'Identifiant d’actualité invalide.' });
+    }
+    if (!file || !hasValidMediaSignature(file)) {
+        removeNewsImageFile(file);
+        return res.status(400).json({ message: 'Ajoutez une image JPG, PNG ou WebP valide.' });
+    }
+
+    db.get('SELECT image_url FROM news_articles WHERE id = ?', [newsId], (findErr, article) => {
+        if (findErr) {
+            removeNewsImageFile(file);
+            return res.status(500).json({ message: 'Impossible de rechercher cette actualité.' });
+        }
+        if (!article) {
+            removeNewsImageFile(file);
+            return res.status(404).json({ message: 'Actualité introuvable.' });
+        }
+        const imageUrl = `/uploads/news/${file.filename}`;
+        db.run('UPDATE news_articles SET image_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [imageUrl, newsId], (updateErr) => {
+            if (updateErr) {
+                removeNewsImageFile(file);
+                return res.status(500).json({ message: 'Impossible d’enregistrer l’image.' });
+            }
+            removeStoredNewsImage(article.image_url);
+            res.json({ message: 'Image de l’actualité mise à jour.', image_url: imageUrl });
+        });
+    });
+});
+
+app.delete('/api/admin/news/:id/image', isAdmin, (req, res) => {
+    const newsId = Number(req.params.id);
+    if (!Number.isSafeInteger(newsId) || newsId < 1) {
+        return res.status(400).json({ message: 'Identifiant d’actualité invalide.' });
+    }
+    db.get('SELECT image_url FROM news_articles WHERE id = ?', [newsId], (findErr, article) => {
+        if (findErr) return res.status(500).json({ message: 'Impossible de rechercher cette actualité.' });
+        if (!article) return res.status(404).json({ message: 'Actualité introuvable.' });
+        db.run("UPDATE news_articles SET image_url = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?", [newsId], (updateErr) => {
+            if (updateErr) return res.status(500).json({ message: 'Impossible de retirer l’image.' });
+            removeStoredNewsImage(article.image_url);
+            res.json({ message: 'Image retirée.' });
+        });
+    });
+});
 registerSubscriptionRoutes(app, { db, isAdmin, publicWriteLimiter });
 
 // Upload et suppression de la photo d'un produit (réservé à l'administrateur)

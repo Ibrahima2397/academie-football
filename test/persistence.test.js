@@ -106,7 +106,12 @@ test('applique une migration versionnée sur une base historique sans perdre les
     assert.ok(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'match_events'"));
     assert.ok(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'newsletter_subscribers'"));
     assert.ok(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'club_notifications'"));
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 13);
+    const newsColumns = await new Promise((resolve, reject) => {
+        db.all('PRAGMA table_info(news_articles)', (error, rows) => error ? reject(error) : resolve(rows));
+    });
+    assert.ok(newsColumns.some((col) => col.name === 'status'));
+    assert.ok(newsColumns.some((col) => col.name === 'is_featured'));
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 14);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

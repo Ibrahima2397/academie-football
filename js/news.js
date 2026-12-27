@@ -29,32 +29,48 @@
         }
     }
 
-    function createNewsCard(article, isHome) {
+    function createNewsCard(article, { isHome = false, isSpotlight = false } = {}) {
         const card = document.createElement('article');
-        card.className = 'news-public-card';
+        card.className = `news-public-card${isSpotlight ? ' is-spotlight' : ''}`;
 
         const imgWrap = document.createElement('div');
         imgWrap.className = 'news-public-card-media';
         const img = document.createElement('img');
         img.src = resolveNewsImage(article.image_url, isHome);
         img.alt = article.title;
-        img.loading = 'lazy';
+        img.loading = isSpotlight ? 'eager' : 'lazy';
         img.addEventListener('error', () => {
             const fallback = isHome ? 'images/entrainement.png' : FALLBACK_NEWS_IMAGE;
             if (!img.src.endsWith(fallback.replace('../', ''))) img.src = fallback;
         });
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'news-badges-overlay';
         const badge = document.createElement('span');
         badge.className = 'news-category-badge';
         badge.textContent = article.category || 'Club';
-        imgWrap.append(img, badge);
+        badgesWrap.appendChild(badge);
+        if (article.is_featured) {
+            const featured = document.createElement('span');
+            featured.className = 'news-featured-badge';
+            featured.textContent = '★ À la une';
+            badgesWrap.appendChild(featured);
+        }
+        imgWrap.append(img, badgesWrap);
 
         const body = document.createElement('div');
         body.className = 'news-public-card-body';
 
+        const metaRow = document.createElement('div');
+        metaRow.className = 'news-meta-line';
         const meta = document.createElement('time');
         meta.className = 'news-card-date';
         meta.dateTime = article.published_at || '';
         meta.textContent = formatDisplayDate(article.published_at);
+        const author = document.createElement('span');
+        author.className = 'news-card-author';
+        author.textContent = article.author_name || 'Rédaction Académie FADY';
+        metaRow.append(meta, author);
 
         const title = document.createElement('h3');
         title.textContent = article.title;
@@ -62,13 +78,13 @@
         const summary = document.createElement('p');
         summary.textContent = article.summary;
 
-        body.append(meta, title, summary);
+        body.append(metaRow, title, summary);
 
         if (!isHome && article.content && article.content !== article.summary) {
             const details = document.createElement('details');
             details.className = 'news-card-details';
             const sum = document.createElement('summary');
-            sum.textContent = 'Lire la suite';
+            sum.textContent = 'Lire l’article complet';
             const full = document.createElement('p');
             full.className = 'news-card-full-text';
             full.textContent = article.content;
@@ -103,7 +119,7 @@
                 grid.appendChild(empty);
                 return;
             }
-            articles.forEach((article) => grid.appendChild(createNewsCard(article, true)));
+            articles.forEach((article) => grid.appendChild(createNewsCard(article, { isHome: true })));
         } catch {
             const fallback = document.createElement('p');
             fallback.className = 'news-empty-note';
@@ -121,9 +137,7 @@
         const categorySelect = document.getElementById('newsCategoryFilter');
         const searchStatus = document.getElementById('newsSearchStatus');
         const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
-        if (searchInput && initialQuery) {
-            searchInput.value = initialQuery;
-        }
+        if (searchInput && initialQuery) searchInput.value = initialQuery;
 
         async function fetchAndRenderNews() {
             if (!grid) return;
@@ -154,11 +168,15 @@
                     empty.className = 'news-empty-note';
                     empty.textContent = q
                         ? `Aucune actualité trouvée pour « ${q} ». Essayez un autre mot-clé.`
-                        : 'Aucune actualité publiée pour le moment. Les administrateurs peuvent publier depuis Mon espace → Actualités & Matchs.';
+                        : 'Aucune actualité publiée pour le moment. Les administrateurs peuvent créer, prévisualiser et publier depuis Mon espace → Actualités & Matchs.';
                     grid.appendChild(empty);
                     return;
                 }
-                articles.forEach((article) => grid.appendChild(createNewsCard(article, false)));
+
+                articles.forEach((article, idx) => {
+                    const isSpotlight = !q && category === 'all' && idx === 0 && (article.is_featured || articles.length >= 2);
+                    grid.appendChild(createNewsCard(article, { isHome: false, isSpotlight }));
+                });
             } catch {
                 const err = document.createElement('p');
                 err.className = 'news-empty-note';

@@ -663,8 +663,27 @@
                     <p>Publiez les nouvelles officielles du club (affichées sur l’accueil et la page Actualités) et tenez le calendrier des rencontres à jour.</p>
                 </div>
 
+                <div class="shop-kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+                    <div class="shop-kpi-card is-success">
+                        <span>Publiées</span>
+                        <strong id="newsKpiPublished">0</strong>
+                    </div>
+                    <div class="shop-kpi-card is-warning">
+                        <span>Brouillons</span>
+                        <strong id="newsKpiDrafts">0</strong>
+                    </div>
+                    <div class="shop-kpi-card">
+                        <span>Archivées</span>
+                        <strong id="newsKpiArchived">0</strong>
+                    </div>
+                    <div class="shop-kpi-card">
+                        <span>À la une</span>
+                        <strong id="newsKpiFeatured">0</strong>
+                    </div>
+                </div>
+
                 <div class="dashboard-card" style="margin-bottom: 1.5rem;">
-                    <h3 id="adminNewsFormTitle">Publier une actualité</h3>
+                    <h3 id="adminNewsFormTitle">Créer une nouvelle actualité</h3>
                     <form id="adminNewsForm" class="dashboard-form">
                         <div class="form-grid">
                             <div class="form-group">
@@ -686,8 +705,31 @@
                                 <input type="date" id="adminNewsDate" required>
                             </div>
                             <div class="form-group">
-                                <label for="adminNewsImage">URL image (optionnel)</label>
+                                <label for="adminNewsAuthor">Auteur / Rédaction</label>
+                                <input type="text" id="adminNewsAuthor" maxlength="80" value="Rédaction Académie FADY">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNewsStatus">Statut éditorial *</label>
+                                <select id="adminNewsStatus">
+                                    <option value="brouillon">Brouillon (non publié)</option>
+                                    <option value="publie">Publié (visible sur le site)</option>
+                                    <option value="archive">Archivé (masqué du site)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNewsImage">URL / chemin d’image (optionnel)</label>
                                 <input type="text" id="adminNewsImage" maxlength="500" placeholder="/images/match.png ou https://...">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminNewsImageFile">Ou téléverser une image (JPG, PNG ou WebP, 5 Mo max.)</label>
+                                <div class="admin-prod-preview-row">
+                                    <img id="adminNewsImagePreview" class="admin-prod-preview-img" alt="Aperçu image actualité" hidden>
+                                    <div class="admin-prod-upload-controls">
+                                        <input type="file" id="adminNewsImageFile" accept="image/jpeg,image/png,image/webp">
+                                        <button type="button" class="btn-secondary btn-sm" id="adminNewsRemoveImageBtn" hidden>Retirer l’image</button>
+                                        <small>L’image téléversée est vérifiée côté serveur et s’affiche aussi dans la prévisualisation.</small>
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group full-width">
                                 <label for="adminNewsSummary">Résumé court *</label>
@@ -695,21 +737,30 @@
                             </div>
                             <div class="form-group full-width">
                                 <label for="adminNewsContent">Contenu complet *</label>
-                                <textarea id="adminNewsContent" rows="4" required maxlength="5000" placeholder="Texte détaillé de l’annonce…"></textarea>
+                                <textarea id="adminNewsContent" rows="5" required maxlength="5000" placeholder="Texte détaillé de l’annonce…"></textarea>
                             </div>
                             <div class="form-group full-width">
-                                <label class="checkbox-inline"><input type="checkbox" id="adminNewsPublished" checked> Publier immédiatement sur le site</label>
+                                <label class="checkbox-inline"><input type="checkbox" id="adminNewsFeatured"> Mettre cet article <strong>À la une</strong> (grand bandeau en haut de la page Actualités)</label>
                             </div>
                         </div>
                         <div class="director-admin-form-actions">
-                            <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Enregistrer l’actualité</button>
+                            <button type="button" class="btn-secondary" id="adminNewsPreviewBtn"><i class="fas fa-eye"></i> Prévisualiser avant publication</button>
+                            <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Enregistrer l’actualité</button>
                             <button type="button" class="btn-secondary" id="adminNewsCancelBtn" hidden>Annuler la modification</button>
                         </div>
                     </form>
                 </div>
 
                 <div class="dashboard-card" style="margin-bottom: 1.5rem;">
-                    <h3>Actualités enregistrées</h3>
+                    <div class="section-title--flex" style="margin-bottom: 0.85rem;">
+                        <h3 style="margin:0;">Actualités enregistrées</h3>
+                        <div class="shop-admin-subtabs" style="margin-bottom:0;">
+                            <button type="button" class="shop-subtab-btn active btn-sm" data-news-filter="all">Toutes</button>
+                            <button type="button" class="shop-subtab-btn btn-sm" data-news-filter="publie">Publiées</button>
+                            <button type="button" class="shop-subtab-btn btn-sm" data-news-filter="brouillon">Brouillons</button>
+                            <button type="button" class="shop-subtab-btn btn-sm" data-news-filter="archive">Archivées</button>
+                        </div>
+                    </div>
                     <div class="table-wrapper">
                         <table class="dashboard-table">
                             <thead>
@@ -725,6 +776,18 @@
                                 <tr><td colspan="5" class="text-center">Chargement…</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Modale de prévisualisation éditoriale -->
+                <div class="shop-modal-overlay" id="adminNewsPreviewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Prévisualisation de l’actualité">
+                    <div class="shop-modal-content news-preview-modal">
+                        <button type="button" class="shop-modal-close" data-close-news-preview aria-label="Fermer">&times;</button>
+                        <h3 style="color:var(--primary-color); margin-bottom:0.85rem;"><i class="fas fa-eye"></i> Prévisualisation avant publication</h3>
+                        <div id="adminNewsPreviewContent"></div>
+                        <div style="text-align:right; margin-top:1rem;">
+                            <button type="button" class="btn-secondary" data-close-news-preview>Fermer l’aperçu</button>
+                        </div>
                     </div>
                 </div>
 
