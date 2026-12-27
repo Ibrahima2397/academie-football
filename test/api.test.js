@@ -720,3 +720,67 @@ test('gère le stock, les commandes boutique, les paiements électroniques Guin�
         .set('Authorization', `Bearer ${adminToken}`);
     assert.equal(removedImg.status, 200);
 });
+
+test('gère la publication des actualités, la recherche et le calendrier des matchs', async () => {
+    const sessionForEmail = (email) => new Promise((resolve, reject) => {
+        db.get(
+            `SELECT s.token FROM auth_sessions s
+             JOIN users u ON u.id = s.user_id
+             WHERE u.email = ? ORDER BY s.expires_at DESC LIMIT 1`,
+            [email],
+            (error, row) => error ? reject(error) : resolve(row?.token)
+        );
+    });
+    const adminToken = await sessionForEmail('admin@academiefady.com');
+    const playerToken = await sessionForEmail('joueur.test@example.com');
+
+    assert.equal((await request.post('/api/admin/news').send({ title: 'Test' })).status, 401);
+    assert.equal((await request.post('/api/admin/news').set('Authorization', `Bearer ${playerToken}`).send({ title: 'Test' })).status, 403);
+
+    const createdNews = await request
+        .post('/api/admin/news')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            title: 'Tournoi Régional de Labé 2026',
+            category: 'Matchs',
+            summary: 'Nos jeunes U13-U15 participent au grand tournoi de Labé.',
+            content: 'Rendez-vous au Grand Stade Régional de Labé dès 8h30.',
+            published_at: '2026-12-27',
+            is_published: true
+        });
+    assert.equal(createdNews.status, 201);
+
+    const searched = await request.get('/api/news').query({ q: 'Labé' });
+    assert.equal(searched.status, 200);
+    assert.ok(searched.body.some((a) => a.id === createdNews.body.id));
+
+    const miss = await request.get('/api/news').query({ q: 'inexistant-xyz' });
+    assert.equal(miss.status, 200);
+    assert.equal(miss.body.length, 0);
+
+    const createdMatch = await request
+        .post('/api/admin/matches')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+            team_name: 'U13-U15',
+            opponent: 'Labé FC',
+            competition: 'Match amical',
+            match_date: 'Sam. 10 Janv. 2027 · 15h00',
+            location: 'Grand Stade Régional de Labé',
+            status: 'programme'
+        });
+    assert.equal(createdMatch.status, 201);
+
+    const matches = await request.get('/api/matches');
+    assert.equal(matches.status, 200);
+    assert.ok(matches.body.some((m) => m.id === createdMatch.body.id));
+
+    const updatedMatch = await request
+        .put(`/api/admin/matches/${createdMatch.body.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'termine', score_home: 3, score_away: 1 });
+    assert.equal(updatedMatch.status, 200);
+
+    assert.equal((await request.delete(`/api/admin/news/${createdNews.body.id}`).set('Authorization', `Bearer ${adminToken}`)).status, 200);
+    assert.equal((await request.delete(`/api/admin/matches/${createdMatch.body.id}`).set('Authorization', `Bearer ${adminToken}`)).status, 200);
+});

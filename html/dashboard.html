@@ -87,6 +87,7 @@
                 <a href="#" class="nav-tab-link active" data-target="player-profile" id="tabPlayerProfile"><i class="fas fa-id-card"></i> Mon Profil</a>
                 <a href="#" class="nav-tab-link" data-target="player-status" id="tabPlayerStatus"><i class="fas fa-file-signature"></i> Mon Inscription</a>
                 <a href="#" class="nav-tab-link" data-target="player-schedule" id="tabPlayerSchedule"><i class="fas fa-calendar-alt"></i> Mon Planning</a>
+                <a href="#" class="nav-tab-link" data-target="player-orders" id="tabPlayerOrders"><i class="fas fa-shopping-bag"></i> Mes Commandes</a>
                 
                 <!-- Onglets Coach -->
                 <a href="#" class="nav-tab-link" data-target="coach-profile" id="tabCoachProfile"><i class="fas fa-user-tie"></i> Profil Coach</a>
@@ -96,6 +97,7 @@
                 <a href="#" class="nav-tab-link" data-target="admin-inscriptions" id="tabAdminInscriptions"><i class="fas fa-user-check"></i> Inscriptions</a>
                 <a href="#" class="nav-tab-link" data-target="admin-payments" id="tabAdminPayments"><i class="fas fa-money-check-alt"></i> Paiements</a>
                 <a href="#" class="nav-tab-link" data-target="admin-shop" id="tabAdminShop"><i class="fas fa-store"></i> Boutique &amp; Commandes</a>
+                <a href="#" class="nav-tab-link" data-target="admin-news" id="tabAdminNews"><i class="fas fa-newspaper"></i> Actualités &amp; Matchs</a>
                 <a href="#" class="nav-tab-link" data-target="admin-messages" id="tabAdminMessages"><i class="fas fa-envelope-open-text"></i> Messages</a>
                 <a href="#" class="nav-tab-link" data-target="admin-management" id="tabAdminManagement"><i class="fas fa-cogs"></i> Gestion Club</a>
                 <a href="#" class="nav-tab-link" data-target="admin-roadmap" id="tabAdminRoadmap"><i class="fas fa-code-branch"></i> Développements</a>
@@ -126,11 +128,11 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="playerFirstname">Prénom <span class="required">*</span></label>
-                                <input type="text" id="playerFirstname" required placeholder="Ex. Jean">
+                                <input type="text" id="playerFirstname" required placeholder="Ex. Mamadou">
                             </div>
                             <div class="form-group">
                                 <label for="playerLastname">Nom de famille <span class="required">*</span></label>
-                                <input type="text" id="playerLastname" required placeholder="Ex. Dupont">
+                                <input type="text" id="playerLastname" required placeholder="Ex. Diallo">
                             </div>
                             <div class="form-group">
                                 <label for="playerBirthDate">Date de naissance <span class="required">*</span></label>
@@ -255,6 +257,32 @@
                                 <tr>
                                     <td colspan="3" class="text-center">Veuillez d'abord compléter votre profil ou attendre l'assignation de votre équipe.</td>
                                 </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3bis. Commandes Boutique Joueur -->
+            <section class="dashboard-section hidden" id="player-orders">
+                <div class="section-title">
+                    <h2><i class="fas fa-shopping-bag"></i> Mes Commandes Boutique</h2>
+                    <p>Retrouvez l’historique de vos achats, le statut de vos paiements électroniques et le suivi de livraison.</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="table-wrapper">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>N° Commande</th>
+                                    <th>Articles</th>
+                                    <th>Total</th>
+                                    <th>Paiement</th>
+                                    <th>Livraison</th>
+                                </tr>
+                            </thead>
+                            <tbody id="playerOrdersBody">
+                                <tr><td colspan="5" class="text-center">Chargement de vos commandes…</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -627,6 +655,151 @@
                 </div>
             </section>
 
+            <!-- 7ter. Admin Actualités & Matchs -->
+            <section class="dashboard-section hidden" id="admin-news">
+                <div class="section-title">
+                    <h2><i class="fas fa-newspaper"></i> Actualités &amp; Calendrier des Matchs</h2>
+                    <p>Publiez les nouvelles officielles du club (affichées sur l’accueil et la page Actualités) et tenez le calendrier des rencontres à jour.</p>
+                </div>
+
+                <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+                    <h3 id="adminNewsFormTitle">Publier une actualité</h3>
+                    <form id="adminNewsForm" class="dashboard-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="adminNewsTitle">Titre *</label>
+                                <input type="text" id="adminNewsTitle" required maxlength="160" placeholder="Ex. Reprise des entraînements 2026">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNewsCategory">Catégorie *</label>
+                                <select id="adminNewsCategory">
+                                    <option value="Club">Club</option>
+                                    <option value="Matchs">Matchs</option>
+                                    <option value="Formation">Formation</option>
+                                    <option value="Détection">Détection</option>
+                                    <option value="Événement">Événement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNewsDate">Date de publication *</label>
+                                <input type="date" id="adminNewsDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminNewsImage">URL image (optionnel)</label>
+                                <input type="text" id="adminNewsImage" maxlength="500" placeholder="/images/match.png ou https://...">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminNewsSummary">Résumé court *</label>
+                                <textarea id="adminNewsSummary" rows="2" required maxlength="320" placeholder="Résumé affiché sur l’accueil et dans les cartes."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminNewsContent">Contenu complet *</label>
+                                <textarea id="adminNewsContent" rows="4" required maxlength="5000" placeholder="Texte détaillé de l’annonce…"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="checkbox-inline"><input type="checkbox" id="adminNewsPublished" checked> Publier immédiatement sur le site</label>
+                            </div>
+                        </div>
+                        <div class="director-admin-form-actions">
+                            <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Enregistrer l’actualité</button>
+                            <button type="button" class="btn-secondary" id="adminNewsCancelBtn" hidden>Annuler la modification</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+                    <h3>Actualités enregistrées</h3>
+                    <div class="table-wrapper">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Titre</th>
+                                    <th>Catégorie</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminNewsBody">
+                                <tr><td colspan="5" class="text-center">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+                    <h3 id="adminMatchFormTitle">Ajouter un match au calendrier</h3>
+                    <form id="adminMatchForm" class="dashboard-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="adminMatchTeam">Équipe FADY *</label>
+                                <input type="text" id="adminMatchTeam" required maxlength="80" placeholder="Ex. U13-U15">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchOpponent">Adversaire *</label>
+                                <input type="text" id="adminMatchOpponent" required maxlength="100" placeholder="Ex. Labé FC">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchCompetition">Compétition</label>
+                                <input type="text" id="adminMatchCompetition" maxlength="100" placeholder="Match amical / Tournoi régional">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchDate">Date &amp; heure *</label>
+                                <input type="text" id="adminMatchDate" required maxlength="40" placeholder="Ex. Sam. 10 Janv. 2026 · 15h00">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchLocation">Terrain / Lieu *</label>
+                                <input type="text" id="adminMatchLocation" required maxlength="140" placeholder="Grand Stade Régional de Labé">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchStatus">Statut</label>
+                                <select id="adminMatchStatus">
+                                    <option value="programme">Programmé</option>
+                                    <option value="termine">Terminé</option>
+                                    <option value="reporte">Reporté</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchScoreHome">Score FADY (si terminé)</label>
+                                <input type="number" id="adminMatchScoreHome" min="0" max="99">
+                            </div>
+                            <div class="form-group">
+                                <label for="adminMatchScoreAway">Score adversaire</label>
+                                <input type="number" id="adminMatchScoreAway" min="0" max="99">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="adminMatchNotes">Notes (optionnel)</label>
+                                <input type="text" id="adminMatchNotes" maxlength="300" placeholder="Ex. Rendez-vous des joueurs 45 min avant le coup d’envoi">
+                            </div>
+                        </div>
+                        <div class="director-admin-form-actions">
+                            <button type="submit" class="btn-primary"><i class="fas fa-calendar-plus"></i> Enregistrer le match</button>
+                            <button type="button" class="btn-secondary" id="adminMatchCancelBtn" hidden>Annuler la modification</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Matchs enregistrés</h3>
+                    <div class="table-wrapper">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Affiche</th>
+                                    <th>Score</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminMatchesBody">
+                                <tr><td colspan="5" class="text-center">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- 7. Admin Messages -->
             <section class="dashboard-section hidden" id="admin-messages">
                 <div class="section-title">
@@ -817,9 +990,9 @@
                     <article class="roadmap-card">
                         <div class="roadmap-card-heading">
                             <h3><i class="fas fa-newspaper" aria-hidden="true"></i> Actualités et contenus</h3>
-                            <span class="roadmap-status">À développer</span>
+                            <span class="roadmap-status is-done">Disponible</span>
                         </div>
-                        <p>Permettre à l’équipe de publier et mettre à jour les actualités sans modifier les fichiers du site.</p>
+                        <p>Publiez, modifiez et recherchez les actualités et le calendrier des matchs depuis l’onglet <strong>Actualités &amp; Matchs</strong>.</p>
                         <ul>
                             <li>Créer, modifier et archiver une actualité</li>
                             <li>Ajouter une image, une catégorie et une date de publication</li>
@@ -862,6 +1035,7 @@
     <script src="../js/teams-admin.js"></script>
     <script src="../js/settings-admin.js"></script>
     <script src="../js/shop-admin.js"></script>
+    <script src="../js/news-admin.js"></script>
     
     <!-- Script spécifique pour la dynamique du Dashboard -->
     <script>
@@ -898,6 +1072,7 @@
             window.initTeamPhotoManagement(user.role);
             window.initClubSettingsManagement(user.role);
             window.initShopManagement(user.role);
+            window.initNewsManagement(user.role);
 
             const trainingDaySettings = document.getElementById('trainingDaySettings');
             const trainingDaySettingsStatus = document.getElementById('trainingDaySettingsStatus');
@@ -1175,6 +1350,7 @@
                 document.getElementById('tabAdminInscriptions').style.display = 'block';
                 document.getElementById('tabAdminPayments').style.display = 'block';
                 document.getElementById('tabAdminShop').style.display = 'block';
+                document.getElementById('tabAdminNews').style.display = 'block';
                 document.getElementById('tabAdminMessages').style.display = 'block';
                 document.getElementById('tabAdminManagement').style.display = 'block';
                 document.getElementById('tabAdminRoadmap').style.display = 'block';
@@ -1195,6 +1371,7 @@
                 document.getElementById('tabPlayerProfile').style.display = 'block';
                 document.getElementById('tabPlayerStatus').style.display = 'block';
                 document.getElementById('tabPlayerSchedule').style.display = 'block';
+                document.getElementById('tabPlayerOrders').style.display = 'block';
             }
         }
 

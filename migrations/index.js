@@ -9,7 +9,8 @@ const migrations = [
     require('./008-team-coach-photos-and-u10-category'),
     require('./009-club-trophy-stars'),
     require('./010-shop-orders-and-stock'),
-    require('./011-product-category-visuals')
+    require('./011-product-category-visuals'),
+    require('./012-news-and-matches')
 ];
 
 function run(db, sql, parameters = []) {

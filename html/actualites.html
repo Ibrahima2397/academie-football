@@ -231,22 +231,41 @@
     <!-- Header Banner -->
     <header class="page-header">
         <div class="container">
-            <h1>Actualités et calendrier</h1>
-            <p>Informations éditoriales non diffusées en direct</p>
+            <h1>Actualités &amp; Calendrier</h1>
+            <p>Suivez la vie officielle de l’Académie FADY Football et les prochaines rencontres à Labé.</p>
         </div>
     </header>
 
     <section id="dernieres-nouvelles" style="padding: 3rem 0;">
         <div class="container">
-            <h2 style="color: var(--primary-color);">Actualités</h2>
-            <p role="note">Les actualités et le calendrier de cette page sont éditoriaux et statiques. Il n’existe pas actuellement d’outil d’administration pour les publier ou les mettre à jour, et les résultats ne sont pas diffusés en direct. Vérifiez toute information auprès de l’académie.</p>
+            <div class="news-page-toolbar">
+                <h2 style="color: var(--primary-color); margin: 0;"><i class="fas fa-newspaper" aria-hidden="true"></i> Actualités</h2>
+                <form id="newsFilterForm" class="news-filter-form" role="search">
+                    <input type="search" id="newsSearchInput" placeholder="Rechercher une actualité…" aria-label="Rechercher une actualité">
+                    <select id="newsCategoryFilter" aria-label="Filtrer par catégorie">
+                        <option value="all">Toutes catégories</option>
+                        <option value="Club">Club</option>
+                        <option value="Matchs">Matchs</option>
+                        <option value="Formation">Formation</option>
+                        <option value="Détection">Détection</option>
+                        <option value="Événement">Événement</option>
+                    </select>
+                    <button type="submit" class="btn-primary btn-sm"><i class="fas fa-search" aria-hidden="true"></i> Rechercher</button>
+                </form>
+            </div>
+            <p id="newsSearchStatus" class="news-search-status" role="status" aria-live="polite"></p>
+            <div id="newsArticlesGrid" class="news-public-grid" aria-live="polite">
+                <p class="news-empty-note">Chargement des actualités…</p>
+            </div>
         </div>
     </section>
 
     <section id="calendrier" style="padding: 3rem 0; background: #f8fafc;">
         <div class="container">
-            <h2 style="color: var(--primary-color);"><i class="far fa-calendar-alt" aria-hidden="true"></i> Calendrier</h2>
-            <p role="note">Aucun calendrier officiel à jour n’est publié ici. Contactez l’académie pour confirmer les dates, horaires et lieux des prochains matchs.</p>
+            <h2 style="color: var(--primary-color); margin-bottom: 1.25rem;"><i class="far fa-calendar-alt" aria-hidden="true"></i> Calendrier des matchs</h2>
+            <div id="matchesCalendarContainer" class="matches-calendar-list" aria-live="polite">
+                <p class="news-empty-note">Chargement du calendrier…</p>
+            </div>
         </div>
     </section>
 
@@ -408,5 +427,6 @@
     </footer>
 
     <script src="../js/script.js"></script>
+    <script src="../js/news.js"></script>
 </body>
 </html>

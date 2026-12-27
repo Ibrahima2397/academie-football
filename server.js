@@ -9,6 +9,7 @@ const path = require('path');
 const { runMigrations } = require('./migrations');
 const { startBackupScheduler } = require('./lib/backups');
 const { registerShopOrderRoutes } = require('./lib/shop-orders');
+const { registerNewsAndMatchRoutes } = require('./lib/news');
 const {
     configureSecurity,
     loginLimiter,
@@ -1328,6 +1329,7 @@ app.delete('/api/admin/products/:id', isAdmin, (req, res) => {
 });
 
 registerShopOrderRoutes(app, { db, isAdmin, requireAuthenticated, publicWriteLimiter });
+registerNewsAndMatchRoutes(app, { db, isAdmin });
 
 // Upload et suppression de la photo d'un produit (réservé à l'administrateur)
 const productMimeExtensions = {

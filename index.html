@@ -305,9 +305,11 @@
         <div class="container">
             <div class="section-header-news">
                 <h2 id="news-title"><i class="fas fa-newspaper"></i> Actualités du club</h2>
-                <a href="html/actualites.html" class="voir-tout-btn">Informations et calendrier <i class="fas fa-arrow-right"></i></a>
+                <a href="html/actualites.html" class="voir-tout-btn">Toutes les actualités &amp; calendrier <i class="fas fa-arrow-right"></i></a>
             </div>
-            <p role="note">Les actualités et le calendrier présentés sur ce site sont des contenus éditoriaux statiques, non publiés depuis l’administration et non mis à jour en direct. Contactez l’académie pour confirmer une date ou une information.</p>
+            <div id="homeNewsGrid" class="news-public-grid" aria-live="polite">
+                <p class="news-empty-note">Chargement des dernières actualités…</p>
+            </div>
         </div>
     </section>
 
@@ -469,5 +471,6 @@
     </footer>
 
     <script src="js/script.js"></script>
+    <script src="js/news.js"></script>
 </body>
 </html>
