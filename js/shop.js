@@ -97,7 +97,8 @@
         deliveryCoordinates: null,
         lastCreatedOrder: null,
         trackedOrder: null,
-        offlineMode: false
+        offlineMode: false,
+        isAdmin: false
     };
 
     function notify(message, type = 'info') {
@@ -253,10 +254,72 @@
     function resolveImageUrl(url) {
         if (typeof url !== 'string' || !url.trim()) return FALLBACK_IMAGE;
         const trimmed = url.trim();
-        if (trimmed.startsWith('/images/')) {
+        if (trimmed.startsWith('/images/') || trimmed.startsWith('/uploads/products/')) {
             return window.location.protocol === 'file:' ? `..${trimmed}` : trimmed;
         }
         return isSafeUrl(trimmed) ? trimmed : FALLBACK_IMAGE;
+    }
+
+    async function checkAdminSession() {
+        const token = sessionStorage.getItem(AUTH_TOKEN_KEY);
+        if (!token) {
+            state.isAdmin = false;
+            return false;
+        }
+        try {
+            const response = await fetch(`${API_URL}/session`, { headers: authHeaders() });
+            if (!response.ok) {
+                state.isAdmin = false;
+                return false;
+            }
+            const user = await response.json();
+            state.isAdmin = user?.role === 'admin';
+            return state.isAdmin;
+        } catch {
+            state.isAdmin = false;
+            return false;
+        }
+    }
+
+    function renderAdminToolbar() {
+        const existing = document.getElementById('shopAdminQuickBar');
+        if (!state.isAdmin) {
+            if (existing) existing.remove();
+            return;
+        }
+        if (existing) return;
+        const section = document.getElementById('produits');
+        if (!section) return;
+
+        const bar = document.createElement('div');
+        bar.id = 'shopAdminQuickBar';
+        bar.className = 'shop-admin-quickbar';
+
+        const copy = document.createElement('div');
+        copy.className = 'shop-admin-quickbar-copy';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-user-shield';
+        icon.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = 'Mode administrateur actif : ajoutez, modifiez ou remplacez les photos et stocks des produits.';
+        copy.append(icon, label);
+
+        const actions = document.createElement('div');
+        actions.className = 'shop-admin-quickbar-actions';
+
+        const addLink = document.createElement('a');
+        addLink.href = 'dashboard.html?admin=1&tab=admin-shop&sub=products&newProduct=1';
+        addLink.className = 'btn-primary btn-sm';
+        addLink.textContent = '+ Ajouter un produit';
+
+        const manageLink = document.createElement('a');
+        manageLink.href = 'dashboard.html?admin=1&tab=admin-shop&sub=products';
+        manageLink.className = 'btn-secondary btn-sm';
+        manageLink.textContent = 'Gérer le catalogue';
+
+        actions.append(addLink, manageLink);
+        bar.append(copy, actions);
+        section.prepend(bar);
     }
 
     function updateCategoryCounts() {
@@ -433,6 +496,16 @@
 
         actions.append(addBtn, buyNowBtn);
         footer.append(price, actions);
+        if (state.isAdmin) {
+            const adminEditLink = document.createElement('a');
+            adminEditLink.href = `dashboard.html?admin=1&tab=admin-shop&sub=products&editProduct=${encodeURIComponent(product.id)}`;
+            adminEditLink.className = 'btn-admin-edit-product';
+            const editIcon = document.createElement('i');
+            editIcon.className = 'fas fa-pen';
+            editIcon.setAttribute('aria-hidden', 'true');
+            adminEditLink.append(editIcon, ' Modifier ce produit (Admin)');
+            footer.appendChild(adminEditLink);
+        }
         info.appendChild(footer);
         card.append(imageWrap, info);
         return card;
@@ -1111,10 +1184,12 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
         if (!document.getElementById('product-list')) return;
         wireEvents();
         loadPaymentMethods();
+        await checkAdminSession();
+        renderAdminToolbar();
         loadProducts();
     });
 

@@ -25,6 +25,7 @@ const databasePath = process.env.ACADEMIE_DB_PATH || path.join(__dirname, 'acade
 const galleryUploadDirectory = process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, 'uploads', 'gallery');
 const directorUploadDirectory = process.env.DIRECTOR_UPLOAD_DIR || path.join(__dirname, 'uploads', 'directors');
 const coachUploadDirectory = process.env.COACH_UPLOAD_DIR || path.join(__dirname, 'uploads', 'coaches');
+const productUploadDirectory = process.env.PRODUCT_UPLOAD_DIR || path.join(__dirname, 'uploads', 'products');
 const catalogSeed = require('./data/catalog-seed.json');
 const productCategories = ['equipements-joueur', 'gardien', 'ballons', 'entrainement', 'terrain', 'accessoires'];
 const productBadgeStyles = new Set(['', 'bestseller', 'official', 'pro']);
@@ -50,6 +51,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_BOOTSTRAP_PASSWO
 fs.mkdirSync(galleryUploadDirectory, { recursive: true });
 fs.mkdirSync(directorUploadDirectory, { recursive: true });
 fs.mkdirSync(coachUploadDirectory, { recursive: true });
+fs.mkdirSync(productUploadDirectory, { recursive: true });
 
 // Middleware
 configureSecurity(app);
@@ -62,6 +64,7 @@ app.use('/images', express.static(path.join(__dirname, 'images'), { index: false
 app.use('/html', express.static(path.join(__dirname, 'html'), { index: false }));
 app.use('/uploads/directors', express.static(directorUploadDirectory, { index: false }));
 app.use('/uploads/coaches', express.static(coachUploadDirectory, { index: false }));
+app.use('/uploads/products', express.static(productUploadDirectory, { index: false }));
 app.get(['/', '/index.html'], (req, res, next) => {
     res.sendFile(path.join(__dirname, 'index.html'), (err) => {
         if (err) next(err);
@@ -1106,7 +1109,7 @@ function parseGnfAmount(value) {
 
 function isPublicHttpUrl(value) {
     if (!value) return true;
-    if (/^\/images\/[A-Za-z0-9/_-]+\.(svg|png|jpg|jpeg|webp)$/i.test(value)) {
+    if (/^\/(images|uploads\/products)\/[A-Za-z0-9/_-]+\.(svg|png|jpg|jpeg|webp)$/i.test(value)) {
         return !value.includes('..');
     }
     try {
@@ -1325,6 +1328,113 @@ app.delete('/api/admin/products/:id', isAdmin, (req, res) => {
 });
 
 registerShopOrderRoutes(app, { db, isAdmin, requireAuthenticated, publicWriteLimiter });
+
+// Upload et suppression de la photo d'un produit (réservé à l'administrateur)
+const productMimeExtensions = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp'
+};
+
+const productImageUpload = multer({
+    storage: multer.diskStorage({
+        destination: productUploadDirectory,
+        filename(req, file, callback) {
+            callback(null, `${crypto.randomBytes(18).toString('hex')}${productMimeExtensions[file.mimetype]}`);
+        }
+    }),
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    fileFilter(req, file, callback) {
+        if (!productMimeExtensions[file.mimetype]) {
+            return callback(new Error('Formats acceptés : JPG, PNG ou WebP.'));
+        }
+        callback(null, true);
+    }
+});
+
+function removeProductImageFile(file) {
+    if (file?.path) {
+        fs.unlink(file.path, (error) => {
+            if (error && error.code !== 'ENOENT') {
+                console.error('Impossible de supprimer une photo de produit temporaire:', error.message);
+            }
+        });
+    }
+}
+
+function removeStoredProductImage(imageUrl) {
+    const prefix = '/uploads/products/';
+    if (typeof imageUrl !== 'string' || !imageUrl.startsWith(prefix)) return;
+    const filename = imageUrl.slice(prefix.length);
+    if (!/^[a-f0-9]{36}\.(jpg|png|webp)$/.test(filename)) return;
+    fs.unlink(path.join(productUploadDirectory, filename), (error) => {
+        if (error && error.code !== 'ENOENT') {
+            console.error('Impossible de supprimer une ancienne photo de produit:', error.message);
+        }
+    });
+}
+
+function handleProductImageUpload(req, res, next) {
+    productImageUpload.single('photo')(req, res, (error) => {
+        if (error) {
+            const message = error.code === 'LIMIT_FILE_SIZE'
+                ? 'La photo ne doit pas dépasser 5 Mo.'
+                : error.message || 'Le fichier image est invalide.';
+            return res.status(400).json({ message });
+        }
+        next();
+    });
+}
+
+app.post('/api/admin/products/:id/image', isAdmin, handleProductImageUpload, (req, res) => {
+    const productId = Number(req.params.id);
+    const photo = req.file;
+    if (!Number.isSafeInteger(productId) || productId < 1) {
+        removeProductImageFile(photo);
+        return res.status(400).json({ message: 'Identifiant de produit invalide.' });
+    }
+    if (!photo || !hasValidMediaSignature(photo)) {
+        removeProductImageFile(photo);
+        return res.status(400).json({ message: 'Ajoutez une image JPG, PNG ou WebP valide.' });
+    }
+
+    db.get('SELECT image_url FROM products WHERE id = ?', [productId], (findError, product) => {
+        if (findError) {
+            removeProductImageFile(photo);
+            return res.status(500).json({ message: 'Impossible de rechercher cet article.' });
+        }
+        if (!product) {
+            removeProductImageFile(photo);
+            return res.status(404).json({ message: 'Article introuvable.' });
+        }
+
+        const imageUrl = `/uploads/products/${photo.filename}`;
+        db.run('UPDATE products SET image_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [imageUrl, productId], (updateError) => {
+            if (updateError) {
+                removeProductImageFile(photo);
+                return res.status(500).json({ message: 'Impossible d’enregistrer la photo du produit.' });
+            }
+            removeStoredProductImage(product.image_url);
+            res.json({ message: 'Photo du produit mise à jour.', image_url: imageUrl });
+        });
+    });
+});
+
+app.delete('/api/admin/products/:id/image', isAdmin, (req, res) => {
+    const productId = Number(req.params.id);
+    if (!Number.isSafeInteger(productId) || productId < 1) {
+        return res.status(400).json({ message: 'Identifiant de produit invalide.' });
+    }
+    db.get('SELECT image_url FROM products WHERE id = ?', [productId], (findError, product) => {
+        if (findError) return res.status(500).json({ message: 'Impossible de rechercher cet article.' });
+        if (!product) return res.status(404).json({ message: 'Article introuvable.' });
+        db.run("UPDATE products SET image_url = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?", [productId], (updateError) => {
+            if (updateError) return res.status(500).json({ message: 'Impossible de retirer la photo du produit.' });
+            removeStoredProductImage(product.image_url);
+            res.json({ message: 'Photo du produit retirée.' });
+        });
+    });
+});
 
 app.put('/api/admin/categories/:id', isAdmin, (req, res) => {
     const categoryId = Number(req.params.id);

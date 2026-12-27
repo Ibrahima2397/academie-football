@@ -276,6 +276,16 @@
             priceTd.appendChild(priceStrong);
 
             const stockTd = document.createElement('td');
+            const stockWrap = document.createElement('div');
+            stockWrap.className = 'admin-stock-stepper';
+
+            const stockMinus = document.createElement('button');
+            stockMinus.type = 'button';
+            stockMinus.className = 'stock-step-btn';
+            stockMinus.textContent = '−';
+            stockMinus.setAttribute('aria-label', `Diminuer le stock de ${product.name}`);
+            stockMinus.disabled = product.stock_quantity <= 0;
+
             const stockBadge = document.createElement('span');
             stockBadge.className = 'product-stock-badge';
             if (product.stock_quantity <= 0) {
@@ -286,9 +296,39 @@
                 stockBadge.textContent = `Faible (${product.stock_quantity})`;
             } else {
                 stockBadge.classList.add('is-in');
-                stockBadge.textContent = `${product.stock_quantity} en stock`;
+                stockBadge.textContent = `${product.stock_quantity}`;
             }
-            stockTd.appendChild(stockBadge);
+
+            const stockPlus = document.createElement('button');
+            stockPlus.type = 'button';
+            stockPlus.className = 'stock-step-btn';
+            stockPlus.textContent = '+';
+            stockPlus.setAttribute('aria-label', `Augmenter le stock de ${product.name}`);
+
+            const adjustStock = async (delta) => {
+                const nextStock = Math.max(0, Math.min(100000, product.stock_quantity + delta));
+                stockMinus.disabled = true;
+                stockPlus.disabled = true;
+                try {
+                    const res = await fetch(`${API_URL}/admin/products/${product.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+                        body: JSON.stringify({ stock_quantity: nextStock })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'Impossible de modifier le stock.');
+                    await refreshShopAdmin();
+                } catch (error) {
+                    notify(error.message, 'error');
+                    stockMinus.disabled = product.stock_quantity <= 0;
+                    stockPlus.disabled = false;
+                }
+            };
+
+            stockMinus.addEventListener('click', () => adjustStock(-1));
+            stockPlus.addEventListener('click', () => adjustStock(1));
+            stockWrap.append(stockMinus, stockBadge, stockPlus);
+            stockTd.appendChild(stockWrap);
 
             const visTd = document.createElement('td');
             const visBadge = document.createElement('span');
@@ -336,16 +376,33 @@
         });
     }
 
+    function updateProductImagePreview(src) {
+        const preview = document.getElementById('adminProdImagePreview');
+        const removeBtn = document.getElementById('adminProdRemovePhotoBtn');
+        if (!preview) return;
+        if (src) {
+            preview.src = src;
+            preview.hidden = false;
+            if (removeBtn) removeBtn.hidden = !adminState.editingProductId;
+        } else {
+            preview.removeAttribute('src');
+            preview.hidden = true;
+            if (removeBtn) removeBtn.hidden = true;
+        }
+    }
+
     function openProductForm(product = null) {
         const card = document.getElementById('adminProductFormCard');
         const heading = document.getElementById('adminProductFormTitle');
         const deleteBtn = document.getElementById('adminProductDeleteBtn');
+        const photoInput = document.getElementById('adminProdPhotoFile');
         if (!card) return;
 
         card.hidden = false;
         adminState.editingProductId = product ? product.id : null;
         if (heading) heading.textContent = product ? `Modifier : ${product.name}` : 'Ajouter un nouveau produit';
         if (deleteBtn) deleteBtn.hidden = !product;
+        if (photoInput) photoInput.value = '';
 
         document.getElementById('adminProdName').value = product ? product.name : '';
         document.getElementById('adminProdBrand').value = product ? product.brand : '';
@@ -355,9 +412,12 @@
         document.getElementById('adminProdSizes').value = product && Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
         document.getElementById('adminProdImage').value = product ? product.image_url : '';
         document.getElementById('adminProdBadge').value = product ? product.badge : '';
+        const badgeStyleInput = document.getElementById('adminProdBadgeStyle');
+        if (badgeStyleInput) badgeStyleInput.value = product ? (product.badge_style || '') : '';
         document.getElementById('adminProdDesc').value = product ? product.description : '';
         document.getElementById('adminProdActive').checked = product ? Boolean(product.is_active) : true;
         document.getElementById('adminProductFormStatus').textContent = '';
+        updateProductImagePreview(product ? product.image_url : '');
 
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -444,6 +504,42 @@
             }
         });
 
+        document.getElementById('adminProdPhotoFile')?.addEventListener('change', (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => updateProductImagePreview(String(reader.result || ''));
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('adminProdImage')?.addEventListener('input', (event) => {
+            const photoFile = document.getElementById('adminProdPhotoFile')?.files?.[0];
+            if (!photoFile) updateProductImagePreview(event.target.value.trim());
+        });
+
+        document.getElementById('adminProdRemovePhotoBtn')?.addEventListener('click', async () => {
+            if (!adminState.editingProductId) return;
+            const status = document.getElementById('adminProductFormStatus');
+            status.textContent = 'Suppression de la photo…';
+            try {
+                const res = await fetch(`${API_URL}/admin/products/${adminState.editingProductId}/image`, {
+                    method: 'DELETE',
+                    headers: authHeaders()
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message || 'Impossible de retirer la photo.');
+                document.getElementById('adminProdImage').value = '';
+                document.getElementById('adminProdPhotoFile').value = '';
+                updateProductImagePreview('');
+                status.textContent = result.message;
+                notify(result.message, 'success');
+                await refreshShopAdmin();
+            } catch (error) {
+                status.textContent = error.message;
+                notify(error.message, 'error');
+            }
+        });
+
         document.getElementById('adminProductForm')?.addEventListener('submit', async (event) => {
             event.preventDefault();
             const status = document.getElementById('adminProductFormStatus');
@@ -458,6 +554,7 @@
                 sizes: document.getElementById('adminProdSizes').value.trim(),
                 image_url: document.getElementById('adminProdImage').value.trim(),
                 badge: document.getElementById('adminProdBadge').value.trim(),
+                badge_style: document.getElementById('adminProdBadgeStyle')?.value || '',
                 description: document.getElementById('adminProdDesc').value.trim(),
                 is_active: document.getElementById('adminProdActive').checked
             };
@@ -475,8 +572,29 @@
                 });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.message || 'Impossible d’enregistrer le produit.');
-                status.textContent = result.message;
-                notify(result.message, 'success');
+
+                const savedProductId = isEdit ? adminState.editingProductId : result.productId;
+                const photoFile = document.getElementById('adminProdPhotoFile')?.files?.[0];
+                let finalMessage = result.message;
+
+                if (photoFile && savedProductId) {
+                    const formData = new FormData();
+                    formData.append('photo', photoFile);
+                    const uploadRes = await fetch(`${API_URL}/admin/products/${savedProductId}/image`, {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: formData
+                    });
+                    const uploadData = await uploadRes.json();
+                    if (!uploadRes.ok) throw new Error(uploadData.message || 'Produit enregistré, mais la photo n’a pas pu être téléversée.');
+                    document.getElementById('adminProdImage').value = uploadData.image_url;
+                    document.getElementById('adminProdPhotoFile').value = '';
+                    updateProductImagePreview(uploadData.image_url);
+                    finalMessage = `${result.message} Photo enregistrée.`;
+                }
+
+                status.textContent = finalMessage;
+                notify(finalMessage, 'success');
                 await refreshShopAdmin();
                 if (!isEdit) document.getElementById('adminProductFormCard').hidden = true;
             } catch (error) {
@@ -504,9 +622,23 @@
         });
     }
 
-    window.initShopManagement = (role) => {
+    window.initShopManagement = async (role) => {
         if (role !== 'admin') return;
         wireEvents();
-        refreshShopAdmin();
+        await refreshShopAdmin();
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('sub') === 'products') {
+            document.querySelector('[data-shop-subtab="products"]')?.click();
+        }
+        const editProductId = Number(params.get('editProduct'));
+        if (Number.isSafeInteger(editProductId) && editProductId > 0) {
+            document.querySelector('[data-shop-subtab="products"]')?.click();
+            const found = adminState.products.find((p) => Number(p.id) === editProductId);
+            if (found) openProductForm(found);
+        } else if (params.get('newProduct') === '1') {
+            document.querySelector('[data-shop-subtab="products"]')?.click();
+            openProductForm(null);
+        }
     };
 })();

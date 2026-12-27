@@ -10,12 +10,14 @@ const databasePath = path.join(temporaryDirectory, 'academie.db');
 const galleryDirectory = path.join(temporaryDirectory, 'gallery');
 const directorDirectory = path.join(temporaryDirectory, 'directors');
 const coachDirectory = path.join(temporaryDirectory, 'coaches');
+const productDirectory = path.join(temporaryDirectory, 'products');
 
 process.env.NODE_ENV = 'test';
 process.env.ACADEMIE_DB_PATH = databasePath;
 process.env.GALLERY_UPLOAD_DIR = galleryDirectory;
 process.env.DIRECTOR_UPLOAD_DIR = directorDirectory;
 process.env.COACH_UPLOAD_DIR = coachDirectory;
+process.env.PRODUCT_UPLOAD_DIR = productDirectory;
 process.env.ADMIN_BOOTSTRAP_PASSWORD = 'ProfessionalTest123!';
 
 const { app, db, databaseReady, closeDatabase } = require('../server');
@@ -674,4 +676,47 @@ test('gère le stock, les commandes boutique, les paiements électroniques Guin�
         db.get('SELECT stock_quantity FROM products WHERE id = ?', [productId], (err, row) => err ? reject(err) : resolve(row));
     });
     assert.equal(restocked.stock_quantity, 5);
+
+    // Upload et suppression de photo produit (strictement admin + signature binaire vérifiée)
+    const anonUpload = await request
+        .post(`/api/admin/products/${productId}/image`)
+        .attach('photo', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), {
+            filename: 'maillot.png',
+            contentType: 'image/png'
+        });
+    assert.equal(anonUpload.status, 401);
+
+    const playerUpload = await request
+        .post(`/api/admin/products/${productId}/image`)
+        .set('Authorization', `Bearer ${playerToken}`)
+        .attach('photo', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), {
+            filename: 'maillot.png',
+            contentType: 'image/png'
+        });
+    assert.equal(playerUpload.status, 403);
+
+    const fakeUpload = await request
+        .post(`/api/admin/products/${productId}/image`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('photo', Buffer.from('not a real png'), {
+            filename: 'fake.png',
+            contentType: 'image/png'
+        });
+    assert.equal(fakeUpload.status, 400);
+
+    const validUpload = await request
+        .post(`/api/admin/products/${productId}/image`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .attach('photo', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), {
+            filename: 'maillot.png',
+            contentType: 'image/png'
+        });
+    assert.equal(validUpload.status, 200);
+    assert.match(validUpload.body.image_url, /^\/uploads\/products\/[a-f0-9]{36}\.png$/);
+    assert.equal((await request.get(validUpload.body.image_url)).status, 200);
+
+    const removedImg = await request
+        .delete(`/api/admin/products/${productId}/image`)
+        .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(removedImg.status, 200);
 });

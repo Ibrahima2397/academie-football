@@ -7495,3 +7495,122 @@ body {
     border: 1px solid #e2e8f0;
     flex-shrink: 0;
 }
+
+/* Contrôles d'édition admin produits & upload photo */
+.shop-admin-quickbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.85rem 1.15rem;
+    margin-bottom: 1.25rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+    color: #ffffff;
+    border: 1.5px solid var(--accent-color);
+}
+
+.shop-admin-quickbar-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.shop-admin-quickbar-copy i {
+    color: var(--accent-color);
+    font-size: 1.1rem;
+}
+
+.shop-admin-quickbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.shop-admin-quickbar-actions a {
+    text-decoration: none;
+}
+
+.btn-admin-edit-product {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.48rem 0.75rem;
+    border-radius: 8px;
+    border: 1.5px dashed var(--accent-color);
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.btn-admin-edit-product:hover {
+    background: #fef3c7;
+}
+
+.admin-stock-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.stock-step-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--primary-color);
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.stock-step-btn:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.stock-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.admin-prod-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.admin-prod-preview-img {
+    width: 112px;
+    height: 78px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+}
+
+.admin-prod-preview-img[hidden] {
+    display: none !important;
+}
+
+.admin-prod-upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+}
+
+.admin-prod-upload-controls small {
+    color: #64748b;
+    font-size: 0.78rem;
+}
