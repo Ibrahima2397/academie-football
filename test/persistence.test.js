@@ -102,7 +102,7 @@ test('applique une migration versionnée sur une base historique sans perdre les
     });
     assert.ok(productColumns.some((column) => column.name === 'stock_quantity'));
     assert.ok(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'shop_orders'"));
-    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 10);
+    assert.equal((await get(db, 'SELECT COUNT(*) AS count FROM schema_migrations')).count, 11);
 });
 
 test('crée une sauvegarde SQLite intégrité-vérifiée et applique la rétention', async (t) => {

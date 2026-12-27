@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" role="img" aria-label="Kit 50 Coupelles &amp; Plots d&#39;Agilité">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="300" cy="200" r="190" fill="url(#glow)"/>
+  <circle cx="520" cy="70" r="90" fill="rgba(255,255,255,0.04)"/>
+  <circle cx="80" cy="350" r="110" fill="rgba(255,255,255,0.03)"/>
+  <rect x="28" y="24" width="184" height="30" rx="15" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+  <text x="120" y="44" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.2" fill="#facc15" font-family="Segoe UI,Arial,sans-serif">ENTRAÎNEMENT</text>
+  
+            <g transform="translate(300,218)">
+                <polygon points="-78,34 -56,-34 -34,34" fill="#f97316" stroke="#ffffff" stroke-width="3"/>
+                <polygon points="-22,34 0,-48 22,34" fill="#facc15" stroke="#ffffff" stroke-width="3"/>
+                <polygon points="34,34 56,-34 78,34" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+                <rect x="-92" y="34" width="184" height="10" rx="5" fill="#0f172a"/>
+            </g>
+  <rect x="0" y="330" width="600" height="90" fill="rgba(2,6,23,0.48)"/>
+  <text x="300" y="366" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif">Kit 50 Coupelles &amp; Plots d&#39;Agilité</text>
+  <text x="300" y="394" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="2" fill="#facc15" font-family="Segoe UI,Arial,sans-serif">AGILITY PRO</text>
+</svg>

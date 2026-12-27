@@ -1106,6 +1106,9 @@ function parseGnfAmount(value) {
 
 function isPublicHttpUrl(value) {
     if (!value) return true;
+    if (/^\/images\/[A-Za-z0-9/_-]+\.(svg|png|jpg|jpeg|webp)$/i.test(value)) {
+        return !value.includes('..');
+    }
     try {
         const url = new URL(value);
         return url.protocol === 'https:' || url.protocol === 'http:';

@@ -96,7 +96,8 @@
         selectedPaymentMethod: 'orange_money',
         deliveryCoordinates: null,
         lastCreatedOrder: null,
-        trackedOrder: null
+        trackedOrder: null,
+        offlineMode: false
     };
 
     function notify(message, type = 'info') {
@@ -249,6 +250,59 @@
         return badge;
     }
 
+    function resolveImageUrl(url) {
+        if (typeof url !== 'string' || !url.trim()) return FALLBACK_IMAGE;
+        const trimmed = url.trim();
+        if (trimmed.startsWith('/images/')) {
+            return window.location.protocol === 'file:' ? `..${trimmed}` : trimmed;
+        }
+        return isSafeUrl(trimmed) ? trimmed : FALLBACK_IMAGE;
+    }
+
+    function updateCategoryCounts() {
+        const counts = new Map();
+        counts.set('all', state.products.length);
+        state.products.forEach((product) => {
+            const cat = product.category || '';
+            counts.set(cat, (counts.get(cat) || 0) + 1);
+        });
+        document.querySelectorAll('#category-tabs .category-btn').forEach((btn) => {
+            const cat = btn.dataset.category || 'all';
+            const count = counts.get(cat) || 0;
+            let badge = btn.querySelector('.cat-count-badge');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'cat-count-badge';
+                btn.appendChild(badge);
+            }
+            badge.textContent = String(count);
+        });
+    }
+
+    function renderOfflineBanner(visible) {
+        let banner = document.getElementById('shopOfflineNotice');
+        if (!visible) {
+            if (banner) banner.remove();
+            return;
+        }
+        if (banner) return;
+        const grid = document.getElementById('product-list');
+        if (!grid || !grid.parentNode) return;
+        banner = document.createElement('div');
+        banner.id = 'shopOfflineNotice';
+        banner.className = 'shop-offline-notice';
+        banner.setAttribute('role', 'status');
+        const text = document.createElement('span');
+        text.textContent = 'Aperçu hors ligne du catalogue : les 60 exemples produits sont affichés. Démarrez ou ouvrez le site sur http://localhost:3000/html/boutique.html pour passer commande en direct.';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-secondary btn-sm';
+        retryBtn.textContent = 'Réessayer';
+        retryBtn.addEventListener('click', loadProducts);
+        banner.append(text, retryBtn);
+        grid.parentNode.insertBefore(banner, grid);
+    }
+
     function renderProductCard(product) {
         const stock = Number(product.stock_quantity) || 0;
         const card = document.createElement('article');
@@ -285,7 +339,7 @@
         imageWrap.appendChild(wishBtn);
 
         const img = document.createElement('img');
-        img.src = isSafeUrl(product.image_url) ? product.image_url.trim() : FALLBACK_IMAGE;
+        img.src = resolveImageUrl(product.image_url);
         img.alt = product.name || 'Article Académie FADY Football';
         img.loading = 'lazy';
         img.addEventListener('error', () => {
@@ -472,7 +526,7 @@
             row.className = 'cart-item-row';
 
             const img = document.createElement('img');
-            img.src = isSafeUrl(product.image_url) ? product.image_url.trim() : FALLBACK_IMAGE;
+            img.src = resolveImageUrl(product.image_url);
             img.alt = product.name;
             img.className = 'cart-item-thumb';
             img.addEventListener('error', () => {
@@ -818,36 +872,50 @@
         const grid = document.getElementById('product-list');
         if (!grid) return;
 
+        let products = null;
         try {
             const response = await fetch(`${API_URL}/products`);
-            const products = await response.json();
-            if (!response.ok || !Array.isArray(products)) {
-                throw new Error(products?.message || 'Impossible de charger le catalogue.');
+            const data = await response.json();
+            if (!response.ok || !Array.isArray(data)) {
+                throw new Error(data?.message || 'Impossible de charger le catalogue.');
             }
-            state.products = products;
-            state.productsById = new Map(products.map((p) => [Number(p.id), p]));
-            syncCartWithStock();
-
-            grid.replaceChildren();
-            if (products.length === 0) {
-                const empty = document.createElement('p');
-                empty.className = 'shop-catalog-status';
-                empty.textContent = 'Aucun article n’est disponible pour le moment.';
-                grid.appendChild(empty);
+            products = data;
+            state.offlineMode = false;
+            renderOfflineBanner(false);
+        } catch (error) {
+            console.warn('Serveur boutique indisponible, bascule sur le catalogue d’exemples local:', error);
+            if (Array.isArray(window.ACADEMIE_CATALOG_FALLBACK) && window.ACADEMIE_CATALOG_FALLBACK.length > 0) {
+                products = window.ACADEMIE_CATALOG_FALLBACK;
+                state.offlineMode = true;
+                renderOfflineBanner(true);
+            } else {
+                const failure = document.createElement('p');
+                failure.className = 'shop-catalog-status';
+                failure.textContent = 'Impossible de joindre le serveur. Vérifiez que http://localhost:3000 est démarré puis réessayez.';
+                grid.replaceChildren(failure);
                 return;
             }
-            products.forEach((product) => {
-                grid.appendChild(renderProductCard(product));
-            });
-            applyFilters();
-            updateCartUI();
-        } catch (error) {
-            console.error('Erreur de chargement du catalogue:', error);
-            const failure = document.createElement('p');
-            failure.className = 'shop-catalog-status';
-            failure.textContent = error.message || 'Impossible de joindre le serveur.';
-            grid.replaceChildren(failure);
         }
+
+        state.products = products;
+        state.productsById = new Map(products.map((p) => [Number(p.id), p]));
+        syncCartWithStock();
+
+        grid.replaceChildren();
+        if (products.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'shop-catalog-status';
+            empty.textContent = 'Aucun article n’est disponible pour le moment.';
+            grid.appendChild(empty);
+            updateCategoryCounts();
+            return;
+        }
+        products.forEach((product) => {
+            grid.appendChild(renderProductCard(product));
+        });
+        updateCategoryCounts();
+        applyFilters();
+        updateCartUI();
     }
 
     async function loadPaymentMethods() {

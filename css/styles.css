@@ -7443,3 +7443,55 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Badges compteur catégories, notice hors ligne et miniatures admin */
+.cat-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 0.4rem;
+    margin-left: 0.35rem;
+    border-radius: 999px;
+    background: rgba(30, 58, 138, 0.12);
+    color: var(--primary-color);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.category-btn.active .cat-count-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+.shop-offline-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    border: 1px solid #fbbf24;
+    background: #fffbeb;
+    color: #78350f;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.admin-prod-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.admin-prod-thumb {
+    width: 52px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}

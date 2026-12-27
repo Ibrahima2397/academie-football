@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" role="img" aria-label="Crampons Puma Future 7 Ultimate FG">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0b1936"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="420" fill="url(#bg)"/>
+  <circle cx="300" cy="200" r="190" fill="url(#glow)"/>
+  <circle cx="520" cy="70" r="90" fill="rgba(255,255,255,0.04)"/>
+  <circle cx="80" cy="350" r="110" fill="rgba(255,255,255,0.03)"/>
+  <rect x="28" y="24" width="184" height="30" rx="15" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+  <text x="120" y="44" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.2" fill="#f59e0b" font-family="Segoe UI,Arial,sans-serif">TENUES &amp; CRAMPONS</text>
+  
+            <g transform="translate(300,205)">
+                <path d="M-120,38 L-100,-22 C-85,-32 -65,-34 -50,-16 L-12,-4 L42,-48 C58,-54 78,-42 98,-18 L122,12 C128,22 122,38 104,40 L-108,40 Z" fill="#f59e0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M-104,40 L108,40 L108,52 L-104,52 Z" fill="#0f172a"/>
+                <path d="M-40,-10 L-8,-22 M-22,2 L12,-14 M-4,12 L28,-6" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <g fill="#f8fafc">
+                    <polygon points="-92,52 -84,68 -76,52"/><polygon points="-58,52 -50,68 -42,52"/>
+                    <polygon points="-24,52 -16,68 -8,52"/><polygon points="28,52 36,68 44,52"/>
+                    <polygon points="70,52 78,68 86,52"/><polygon points="94,52 100,66 106,52"/>
+                </g>
+            </g>
+  <rect x="0" y="330" width="600" height="90" fill="rgba(2,6,23,0.48)"/>
+  <text x="300" y="366" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif">Crampons Puma Future 7 Ultimate FG</text>
+  <text x="300" y="394" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="2" fill="#f59e0b" font-family="Segoe UI,Arial,sans-serif">PUMA SOCCER</text>
+</svg>

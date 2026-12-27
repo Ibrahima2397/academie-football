@@ -247,12 +247,25 @@
             const tr = document.createElement('tr');
 
             const nameTd = document.createElement('td');
+            const nameWrap = document.createElement('div');
+            nameWrap.className = 'admin-prod-cell';
+            if (product.image_url) {
+                const thumb = document.createElement('img');
+                thumb.src = product.image_url;
+                thumb.alt = product.name;
+                thumb.className = 'admin-prod-thumb';
+                thumb.loading = 'lazy';
+                nameWrap.appendChild(thumb);
+            }
+            const nameMeta = document.createElement('div');
             const nameStrong = document.createElement('strong');
             nameStrong.textContent = product.name;
             const brandSmall = document.createElement('small');
             brandSmall.className = 'table-subtext';
             brandSmall.textContent = product.brand || 'Sans marque';
-            nameTd.append(nameStrong, brandSmall);
+            nameMeta.append(nameStrong, brandSmall);
+            nameWrap.appendChild(nameMeta);
+            nameTd.appendChild(nameWrap);
 
             const catTd = document.createElement('td');
             catTd.textContent = CATEGORY_LABELS[product.category] || product.category;
